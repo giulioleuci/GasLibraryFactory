@@ -92,13 +92,22 @@ export class ImportPipelineExecutor {
    * @param {ImportCheckpoint} checkpoint Checkpoint to resume from.
    * @param {Object} [budget={}] Per-call work limits.
    * @param {number} [budget.maxRows=500] Maximum rows to extract in this call.
+   * @param {Object} [options={}] Optional behavior overrides.
+   * @param {Function} [options.postTransform] Same hook as `runImport`: `(transformedChunk, config) => filteredChunk`,
+   *   applied to each bounded chunk right after Transform and before it is buffered for Load.
+   *   The `transformed` counter reflects the post-hook row count.
    * @returns {{checkpoint: ImportCheckpoint, done: boolean}} Advanced checkpoint and completion flag.
    * @throws {ConfigurationError} If the recipe fails validation.
    * @throws {Error} If `checkpoint.recipeName` doesn't match the recipe being resumed.
    * @throws {ImportError} `UNRECOGNIZED_CHECKPOINT_STAGE` if `checkpoint.stage` isn't
    *   one of `EXTRACT`, `LOAD`, or `DONE` (a foreign/corrupt checkpoint).
    */
-  runImportChunk(recipe: unknown, checkpoint: ImportCheckpoint, budget: ImportBudget = {}) {
+  runImportChunk(
+    recipe: unknown,
+    checkpoint: ImportCheckpoint,
+    budget: ImportBudget = {},
+    options: Pick<ImportOptions, 'postTransform'> = {}
+  ) {
     const maxRows = budget.maxRows || 500;
     const config = new ImportConfiguration(recipe, this.facade.logger);
     ImportCheckpoint.assertMatches(checkpoint, config.getName());
@@ -127,7 +136,12 @@ export class ImportPipelineExecutor {
       // pure per-row mapping, not an aggregate, so transforming a slice is
       // safe and keeps the checkpoint buffer to one chunk's worth of data.
       const transformConfig = config.getTransform();
-      const transformedChunk = this.facade._transformer.transform(rows, transformConfig);
+      let transformedChunk = this.facade._transformer.transform(rows, transformConfig);
+      // Same hook as runImport: applied per bounded chunk, so a caller can drop/rewrite
+      // rows (e.g. ghost records) on the resumable path too.
+      if (typeof options.postTransform === 'function') {
+        transformedChunk = options.postTransform(transformedChunk, config);
+      }
 
       const counters = {
         ...checkpoint.counters,

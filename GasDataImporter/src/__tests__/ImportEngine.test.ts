@@ -664,6 +664,37 @@ describe('ImportEngine - Comprehensive Test Suite', () => {
       expect(mockLoader.load).not.toHaveBeenCalled();
     });
 
+    it('runImportChunk applies options.postTransform to each transformed chunk before buffering it', () => {
+      const recipe = {
+        name: 'Hooked Import',
+        source: { type: 'SheetById', config: { sheetId: 'abc123' } },
+        transform: {},
+        load: { targetTable: 'Users', conflictResolution: 'UPSERT' as const, conflictKey: 'NAME' }
+      };
+      const mockConfig = {
+        getName: jest.fn().mockReturnValue('Hooked Import'),
+        getSource: jest.fn().mockReturnValue(recipe.source),
+        getTransform: jest.fn().mockReturnValue(recipe.transform)
+      };
+      mockedImportConfiguration.mockImplementation(() => mockConfig);
+      mockSourceFactory.createStrategy.mockReturnValue({
+        supportsCursor: jest.fn().mockReturnValue(true),
+        extractChunk: jest.fn().mockReturnValue({
+          rows: [{ NAME: 'Alice' }, { NAME: '' }],
+          nextCursor: { rowOffset: 2, headers: ['NAME'] },
+          exhausted: true
+        })
+      });
+      mockTransformer.transform.mockImplementation((rows) => rows);
+      const postTransform = jest.fn((rows: ImportRow[]) => rows.filter((r) => r['NAME'] !== ''));
+
+      const step = engine.runImportChunk(recipe, engine.startImport(recipe), {}, { postTransform });
+
+      expect(postTransform).toHaveBeenCalledWith([{ NAME: 'Alice' }, { NAME: '' }], mockConfig);
+      expect(step.checkpoint.buffer).toEqual([{ NAME: 'Alice' }]);
+      expect(step.checkpoint.counters).toMatchObject({ extracted: 2, transformed: 1 });
+    });
+
     it('drives a cursor-aware SheetById recipe to completion across multiple chunks', () => {
       const recipe = {
         name: 'Chunked Import',

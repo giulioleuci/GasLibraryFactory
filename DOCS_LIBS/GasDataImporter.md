@@ -482,7 +482,7 @@ windows and resumed with `ImportEngine.runImportChunk`.
 ---
 #### METHOD: ImportPipelineExecutor.runImportChunk
 - **Scope:** instance
-- **LLM Call Syntax:** `const result = importPipelineExecutor.runImportChunk(recipe, checkpoint, budget, budget.maxRows);`
+- **LLM Call Syntax:** `const result = importPipelineExecutor.runImportChunk(recipe, checkpoint, budget, budget.maxRows, options, options.postTransform);`
 - **Pure JSDoc:**
 ```javascript
 /**
@@ -549,6 +549,10 @@ windows and resumed with `ImportEngine.runImportChunk`.
    * @param {ImportCheckpoint} checkpoint Checkpoint to resume from.
    * @param {Object} [budget={}] Per-call work limits.
    * @param {number} [budget.maxRows=500] Maximum rows to extract in this call.
+   * @param {Object} [options={}] Optional behavior overrides.
+   * @param {Function} [options.postTransform] Same hook as `runImport`: `(transformedChunk, config) => filteredChunk`,
+   *   applied to each bounded chunk right after Transform and before it is buffered for Load.
+   *   The `transformed` counter reflects the post-hook row count.
    * @returns {{checkpoint: ImportCheckpoint, done: boolean}} Advanced checkpoint and completion flag.
    * @throws {ConfigurationError} If the recipe fails validation.
    * @throws {Error} If `checkpoint.recipeName` doesn't match the recipe being resumed.
