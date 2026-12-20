@@ -233,6 +233,14 @@
 /** No comment available */
 ```
 ---
+#### METHOD: TableService._queueUpdate
+- **Scope:** instance
+- **LLM Call Syntax:** `tableService._queueUpdate();`
+- **Pure JSDoc:**
+```javascript
+/** No comment available */
+```
+---
 #### METHOD: TableService._invalidateInternalCache
 - **Scope:** instance
 - **LLM Call Syntax:** `tableService._invalidateInternalCache();`
@@ -308,6 +316,14 @@
 #### METHOD: TableService._convertIndexToColumn
 - **Scope:** instance
 - **LLM Call Syntax:** `tableService._convertIndexToColumn();`
+- **Pure JSDoc:**
+```javascript
+/** No comment available */
+```
+---
+#### METHOD: TableService._readSheetPkValues
+- **Scope:** instance
+- **LLM Call Syntax:** `tableService._readSheetPkValues();`
 - **Pure JSDoc:**
 ```javascript
 /** No comment available */
@@ -1421,6 +1437,20 @@ Supports COUNT, SUM, AVG, MIN, and MAX operations with automatic float coercion.
 ```
 
 ---
+### FUNCTION: _queueUpdate
+- **Source:** `SheetDBLib/src/TableService.ts`
+- **LLM Call Syntax:** `_queueUpdate();`
+- **Pure JSDoc:**
+```javascript
+/**
+   * @function _queueUpdate
+   * @description A row still waiting in the insert queue is not on the sheet yet, so an
+   * update for it would find no row at flush: replace the queued insert instead.
+   * @private
+   */
+```
+
+---
 ### FUNCTION: _invalidateInternalCache
 - **Source:** `SheetDBLib/src/TableService.ts`
 - **LLM Call Syntax:** `_invalidateInternalCache(options);`
@@ -1564,6 +1594,21 @@ Supports COUNT, SUM, AVG, MIN, and MAX operations with automatic float coercion.
    * @description Utility: 1-based index -> A1 Notation (e.g., 27 -> 'AA').
    * @param {number} index - 1-based column position.
    * @returns {string} Letter code.
+   * @private
+   */
+```
+
+---
+### FUNCTION: _readSheetPkValues
+- **Source:** `SheetDBLib/src/TableService.ts`
+- **LLM Call Syntax:** `const result = _readSheetPkValues();`
+- **Pure JSDoc:**
+```javascript
+/**
+   * @function _readSheetPkValues
+   * @description PK value of every sheet row as it is NOW on the sheet (index 0 = header row).
+   * A virtual PK has no sheet column, so it is recomputed from the physical columns.
+   * @returns {Array}
    * @private
    */
 ```

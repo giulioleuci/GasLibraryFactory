@@ -44,6 +44,30 @@ export class StringUtils {
   }
 
   /**
+   * Converts the first character of the string to lowercase.
+   * @param {string} str Input string.
+   * @returns {string} String with uncapitalized first character.
+   */
+  uncapitalize(str: string | null | undefined) {
+    if (!str) {
+      return str;
+    }
+    return str.charAt(0).toLowerCase() + str.slice(1);
+  }
+
+  /**
+   * Capitalizes the first letter of every whitespace-separated word and lowercases the rest.
+   * @param {string} str Input string.
+   * @returns {string} Title-cased string.
+   */
+  capitalizeWords(str: string | null | undefined) {
+    if (!str) {
+      return str;
+    }
+    return str.replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  }
+
+  /**
    * Native implementation to convert hyphenated, underscored, or spaced strings to camelCase.
    * @param {string} str Input string.
    * @returns {string} Lower camelCase string.

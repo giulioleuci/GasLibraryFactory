@@ -1,6 +1,6 @@
 /**
- * @file CoreUtilsLib/src/utils/Delegation.js
- * @description Generic dynamic-delegation helper for Facade/Delegation-pattern classes.
+ * @file CoreUtilsLib/src/utils/DynamicDelegation.js
+ * @description Generic dynamic-delegation helper for Facade/DynamicDelegation-pattern classes.
  * Centralizes the "bind manager methods onto a facade instance" logic that was
  * previously copy-pasted as a private `_delegate` method across multiple libraries
  * (Code Reuse Initiative).
@@ -10,9 +10,9 @@
 /**
  * Static utility for wiring facade methods onto a target instance by delegating
  * to internal collaborator (manager) objects.
- * @class Delegation
+ * @class DynamicDelegation
  */
-export class Delegation {
+export class DynamicDelegation {
   /**
    * Binds each named method from each manager onto the target object, so calls
    * to `target[method](...)` are forwarded to `manager[method](...)` with the
@@ -29,7 +29,7 @@ export class Delegation {
    * class SpreadsheetService {
    *   constructor() {
    *     this._rangeManager = new SpreadsheetRangeManager(this);
-   *     Delegation.delegateMethods(this, [
+   *     DynamicDelegation.delegateMethods(this, [
    *       { manager: this._rangeManager, methods: ['updateRanges', 'getRanges'] }
    *     ]);
    *   }

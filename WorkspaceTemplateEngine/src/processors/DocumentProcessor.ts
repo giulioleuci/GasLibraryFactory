@@ -11,10 +11,10 @@ import type {
 /**
  * @file WorkspaceTemplateEngine/src/processors/DocumentProcessor.js
  * @description Google Docs template processor with reverse-order batch operations.
- * @version 2.0 - Refactored using Facade/Delegation pattern.
+ * @version 2.0 - Refactored using Facade/DynamicDelegation pattern.
  */
 
-import { Delegation } from '@CoreUtilsLib';
+import { DynamicDelegation } from '@CoreUtilsLib';
 import { DocumentService, UtilitiesService } from '@GoogleApiWrapper';
 import { DocumentProcessorTagScanner } from '../internal/processors-managers/DocumentProcessorTagScanner.js';
 import { DocumentProcessorValueResolver } from '../internal/processors-managers/DocumentProcessorValueResolver.js';
@@ -79,7 +79,7 @@ class _DocumentProcessor {
     this._injector = new DocumentProcessorInjector(this);
 
     // Delegate methods
-    Delegation.delegateMethods(this, [
+    DynamicDelegation.delegateMethods(this, [
       {
         manager: this._tagScanner,
         methods: [

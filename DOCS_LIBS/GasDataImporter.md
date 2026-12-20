@@ -104,7 +104,7 @@
    * Orchestrates full recipe validation across root, source, transform, and load segments.
    * @private
    * @param {Object} recipe target configuration to validate.
-   * @throws {ConfigurationError} On first detected structural violation.
+   * @throws {ImportConfigurationError} On first detected structural violation.
    */
 ```
 ---
@@ -117,7 +117,7 @@
    * Enforces extraction source requirements based on strategy type (e.g., SheetById, Folder).
    * @private
    * @param {Object} source Source configuration segment.
-   * @throws {ConfigurationError} If type is unknown or type-specific identifiers are missing.
+   * @throws {ImportConfigurationError} If type is unknown or type-specific identifiers are missing.
    */
 ```
 ---
@@ -130,7 +130,7 @@
    * Validates optional transformation blocks including field mappings, calculations, and normalization rules.
    * @private
    * @param {Object} transform Transform configuration segment.
-   * @throws {ConfigurationError} If sub-blocks are not objects or validation rules are malformed.
+   * @throws {ImportConfigurationError} If sub-blocks are not objects or validation rules are malformed.
    */
 ```
 ---
@@ -143,7 +143,7 @@
    * Validates persistence parameters, conflict resolution strategies, and conditional update rules.
    * @private
    * @param {Object} load Load configuration segment.
-   * @throws {ConfigurationError} If target table is missing or conflict resolution logic is incomplete.
+   * @throws {ImportConfigurationError} If target table is missing or conflict resolution logic is incomplete.
    */
 ```
 ---
@@ -476,7 +476,7 @@ windows and resumed with `ImportEngine.runImportChunk`.
    * @param {Object} recipe Import configuration (see ImportConfiguration).
    * @param {Object} [_options={}] Reserved for future use.
    * @returns {ImportCheckpoint} Initial checkpoint at the EXTRACT stage.
-   * @throws {ConfigurationError} If the recipe fails validation.
+   * @throws {ImportConfigurationError} If the recipe fails validation.
    */
 ```
 ---
@@ -554,7 +554,7 @@ windows and resumed with `ImportEngine.runImportChunk`.
    *   applied to each bounded chunk right after Transform and before it is buffered for Load.
    *   The `transformed` counter reflects the post-hook row count.
    * @returns {{checkpoint: ImportCheckpoint, done: boolean}} Advanced checkpoint and completion flag.
-   * @throws {ConfigurationError} If the recipe fails validation.
+   * @throws {ImportConfigurationError} If the recipe fails validation.
    * @throws {Error} If `checkpoint.recipeName` doesn't match the recipe being resumed.
    * @throws {ImportError} `UNRECOGNIZED_CHECKPOINT_STAGE` if `checkpoint.stage` isn't
    *   one of `EXTRACT`, `LOAD`, or `DONE` (a foreign/corrupt checkpoint).
@@ -1311,9 +1311,9 @@ Extends the shared {@link BaseError} to inherit standardized stack-trace capture
 ---
 <br>
 
-## CLASS: ConfigurationError
-**File Path:** `GasDataImporter/src/internal/errors/ConfigurationError.ts`
-**Constructor Usage:** `const instance = new ConfigurationError(message, code, context);`
+## CLASS: ImportConfigurationError
+**File Path:** `GasDataImporter/src/internal/errors/ImportConfigurationError.ts`
+**Constructor Usage:** `const instance = new ImportConfigurationError(message, code, context);`
 **Description:** Exception class for ETL recipe validation failures, capturing structural violations, missing mandatory fields, or invalid strategy identifiers.
 
 ### Raw JSDoc Context:

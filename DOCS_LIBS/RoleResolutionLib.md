@@ -2284,21 +2284,6 @@
 
 ## GLOBAL FUNCTIONS
 
-### FUNCTION: splitCsvList
-- **Source:** `RoleResolutionLib/src/utils/MateriaSlotParsing.ts`
-- **LLM Call Syntax:** `const result = splitCsvList(raw);`
-- **Pure JSDoc:**
-```javascript
-/**
- * @function splitCsvList
- * @description Splits a comma-separated string into trimmed, non-empty entries.
- * @param {string} raw - Raw CSV string (entries may have surrounding whitespace;
- *   empty entries, e.g. from a trailing/doubled comma, are dropped).
- * @returns {string[]} Trimmed, non-empty entries in original order.
- */
-```
-
----
 ### FUNCTION: groupMateriaEntriesBySlot
 - **Source:** `RoleResolutionLib/src/utils/MateriaSlotParsing.ts`
 - **LLM Call Syntax:** `const result = groupMateriaEntriesBySlot(materieRaw);`

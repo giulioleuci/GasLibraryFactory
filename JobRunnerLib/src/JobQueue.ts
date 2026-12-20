@@ -10,7 +10,8 @@ import type {
   JobHandler,
   FailureCallback,
   JobStatus,
-  JobExecutionResult
+  JobExecutionResult,
+  JobRunAccounting
 } from './types.js';
 /**
  * @file JobRunnerLib/src/JobQueue.js
@@ -61,6 +62,19 @@ function* withTimeout<Progress, Output>(
   }
   // Return the final return value from the generator
   return next.value;
+}
+
+/** Reserved checkpoint key under which run accounting is persisted. */
+const RUN_STAMP_KEY = '__run';
+type RunStamp = { runCount: number; totalDurationMs: number; startedAt: number };
+
+/** Splits a persisted checkpoint into the handler-visible state and its run stamp. */
+function unstamp(saved: unknown): { state: unknown; stamp: RunStamp | null } {
+  if (saved === null || typeof saved !== 'object' || !(RUN_STAMP_KEY in saved)) {
+    return { state: saved, stamp: null };
+  }
+  const { [RUN_STAMP_KEY]: stamp, ...state } = saved as Record<string, unknown>;
+  return { state, stamp: stamp as RunStamp };
 }
 
 // ===================================================================
@@ -153,6 +167,21 @@ export class JobExecutor {
       }
     }
 
+    const stamp = (checkpoint: Progress | null): Progress | null => {
+      const run: JobRunAccounting | undefined = parameters.run;
+      if (!run || checkpoint === null || typeof checkpoint !== 'object') {
+        return checkpoint;
+      }
+      return {
+        ...checkpoint,
+        [RUN_STAMP_KEY]: {
+          runCount: run.runCount,
+          totalDurationMs: run.priorDurationMs + (new Date().getTime() - startTime),
+          startedAt: run.startedAt
+        }
+      };
+    };
+
     const generator = handler(parameters);
     if (!generator || typeof generator.next !== 'function') {
       throw new Error(`The handler for job ${this._stateManager.jobName} is not a valid generator`);
@@ -222,7 +251,7 @@ export class JobExecutor {
         this._stateManager.releaseLock(); // JRL-C001: Release lock when suspending
         this._stateManager.batchSave({
           state: 'to_resume',
-          resumeState: progress,
+          resumeState: stamp(progress),
           progress: {
             completed: false,
             percentage: progress?.percentage || 0,
@@ -239,7 +268,7 @@ export class JobExecutor {
       this._stateManager.batchSave({
         state: 'error',
         // Keep the last yielded checkpoint so a relaunch does not redo work done since the last timeout.
-        ...(progress ? { resumeState: progress } : {}),
+        ...(progress ? { resumeState: stamp(progress) } : {}),
         progress: {
           completed: false,
           percentage: progress?.percentage || 0,
@@ -525,9 +554,17 @@ export class JobQueue {
 
       const savedState =
         jobState === JobStateManager.STATE_COMPLETED ? null : stateManager.loadResumeState();
+      const { state: resumeState, stamp } = unstamp(forceRestart ? null : savedState);
       if (savedState && !forceRestart) {
-        parameters.resumeState = savedState;
+        parameters.resumeState = resumeState;
       }
+      const startTime = new Date().getTime();
+      parameters.run = {
+        runCount: (stamp?.runCount ?? 0) + 1,
+        priorDurationMs: stamp?.totalDurationMs ?? 0,
+        startedAt: startTime,
+        previousStartedAt: stamp?.startedAt ?? null
+      };
 
       const handler = this._jobHandlers[jobType];
       if (!handler) {
@@ -537,7 +574,7 @@ export class JobQueue {
       const executionResult = executor.execute(
         handler,
         parameters,
-        new Date().getTime(),
+        startTime,
         this._maxExecutionDuration
       );
 

@@ -23,6 +23,7 @@ export type {
   JobStatus,
   LoggingConfig,
   JobExecutionResult,
+  JobRunAccounting,
   JobLogger,
   JobProperties,
   JobUtilities,

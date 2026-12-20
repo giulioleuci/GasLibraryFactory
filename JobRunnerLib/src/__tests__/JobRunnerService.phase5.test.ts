@@ -227,6 +227,7 @@ describe('JobRunnerService - Phase 5 Coverage Tests', () => {
 
       // Verify job definition was attached
       expect(receivedParams).toEqual({
+        run: expect.objectContaining({ runCount: 1, priorDurationMs: 0, previousStartedAt: null }),
         data: 'test',
         jobDefinition: jobDef,
         services: {
@@ -261,6 +262,7 @@ describe('JobRunnerService - Phase 5 Coverage Tests', () => {
 
       // Verify job runs without definition
       expect(receivedParams).toEqual({
+        run: expect.objectContaining({ runCount: 1, priorDurationMs: 0, previousStartedAt: null }),
         data: 'test',
         services: {
           logger,

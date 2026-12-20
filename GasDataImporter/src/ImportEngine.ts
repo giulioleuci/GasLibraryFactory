@@ -169,7 +169,7 @@ class ImportEngine {
    *   transformed batch (e.g. dropping records) without reaching into private
    *   `_execute*` pipeline-phase methods.
    * @returns {Object} Statistics from all pipeline phases.
-   * @throws {ConfigurationError} If the recipe fails validation.
+   * @throws {ImportConfigurationError} If the recipe fails validation.
    * @throws {ImportError} If an unrecoverable failure occurs during any pipeline phase.
    */
 }

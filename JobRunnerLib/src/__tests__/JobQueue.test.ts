@@ -1837,3 +1837,34 @@ describe('JobQueue', () => {
     });
   });
 });
+
+describe('JobQueue run accounting (parameters.run)', () => {
+  it('counts runs, accumulates busy time and strips the stamp from resumeState', () => {
+    const mocks = MockFactory.createAllJest();
+    const queue = new JobQueue(
+      mocks.logger,
+      mocks.utils,
+      mocks.propertiesService,
+      mocks.triggerService,
+      mocks.lockService
+    );
+    const seen: Array<{ run: NonNullable<JobParameters['run']>; resume: unknown }> = [];
+    queue.registerJobHandler('acct', function* (params: JobParameters) {
+      seen.push({ run: params.run!, resume: params.resumeState });
+      if (seen.length < 3) {
+        yield { percentage: 10, cursor: seen.length } as JobProgress;
+        throw new TimeoutException('Timeout');
+      }
+      yield { percentage: 100 };
+    });
+    queue.execute('job-acct', 'acct');
+    queue.execute('job-acct', 'acct');
+    queue.execute('job-acct', 'acct');
+
+    expect(seen.map((s) => s.run.runCount)).toEqual([1, 2, 3]);
+    expect(seen[0]!.run.previousStartedAt).toBeNull();
+    expect(seen[1]!.run.previousStartedAt).toBe(seen[0]!.run.startedAt);
+    expect(seen[2]!.run.priorDurationMs).toBeGreaterThanOrEqual(seen[1]!.run.priorDurationMs);
+    expect(seen[1]!.resume).toEqual({ percentage: 10, cursor: 1 });
+  });
+});

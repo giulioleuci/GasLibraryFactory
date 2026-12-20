@@ -8,7 +8,7 @@ import {
   ComposableContentError,
   BlockNotFoundError,
   RenderingError,
-  RecipeValidationError,
+  CompositionRecipeValidationError,
   RendererNotFoundError,
   TemplateNotFoundError,
   DataRequirementError
@@ -82,15 +82,15 @@ describe('ComposableContentError classes', () => {
     });
   });
 
-  describe('RecipeValidationError', () => {
+  describe('CompositionRecipeValidationError', () => {
     it('should create an instance with message, recipeId and validationErrors', () => {
       const message = 'Invalid recipe';
       const recipeId = 'recipe-123';
       const validationErrors = ['Missing title', 'Invalid block'];
-      const error = new RecipeValidationError(message, recipeId, validationErrors);
+      const error = new CompositionRecipeValidationError(message, recipeId, validationErrors);
 
       expect(error).toBeInstanceOf(ComposableContentError);
-      expect(error.name).toBe('RecipeValidationError');
+      expect(error.name).toBe('CompositionRecipeValidationError');
       expect(error.message).toBe(message);
       expect(error.recipeId).toBe(recipeId);
       expect(error.validationErrors).toEqual(validationErrors);
@@ -101,7 +101,7 @@ describe('ComposableContentError classes', () => {
     });
 
     it('should use default empty array for validationErrors', () => {
-      const error = new RecipeValidationError('msg', 'id');
+      const error = new CompositionRecipeValidationError('msg', 'id');
       expect(error.validationErrors).toEqual([]);
       expect(error.details.validationErrors).toEqual([]);
     });

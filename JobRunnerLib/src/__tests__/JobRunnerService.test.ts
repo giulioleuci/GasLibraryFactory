@@ -543,6 +543,7 @@ describe('JobRunnerService (Stateful Library Pattern)', () => {
       // `new TriggerService(...)`, real GoogleApiWrapper classes) — not the standalone
       // MockFactory mocks (`propertiesService`/`triggerService`) used elsewhere in this file.
       expect(receivedParams).toEqual({
+        run: expect.objectContaining({ runCount: 1, priorDurationMs: 0, previousStartedAt: null }),
         userId: 'user-123',
         action: 'import',
         recordCount: 1000,

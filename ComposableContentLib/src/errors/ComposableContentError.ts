@@ -82,7 +82,7 @@ export class RenderingError extends ComposableContentError {
  * @class
  * @extends ComposableContentError
  */
-export class RecipeValidationError extends ComposableContentError {
+export class CompositionRecipeValidationError extends ComposableContentError {
   declare recipeId: string;
   declare validationErrors: string[];
 
@@ -94,7 +94,7 @@ export class RecipeValidationError extends ComposableContentError {
    */
   constructor(message: string, recipeId: string, validationErrors: string[] = []) {
     super(message, { recipeId, validationErrors });
-    this.name = 'RecipeValidationError';
+    this.name = 'CompositionRecipeValidationError';
     this.recipeId = recipeId;
     this.validationErrors = validationErrors;
   }

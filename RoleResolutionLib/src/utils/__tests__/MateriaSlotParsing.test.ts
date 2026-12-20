@@ -1,13 +1,4 @@
-import {
-  splitCsvList,
-  groupMateriaEntriesBySlot,
-  slotCompatible,
-  pairsOverlap
-} from '../MateriaSlotParsing.js';
-
-test('splitCsvList trims and drops empty entries', () => {
-  expect(splitCsvList('A, B ,,C')).toEqual(['A', 'B', 'C']);
-});
+import { groupMateriaEntriesBySlot, slotCompatible, pairsOverlap } from '../MateriaSlotParsing.js';
 
 test('groupMateriaEntriesBySlot separates bare/ITP/SPECIFICA-qualified entries', () => {
   const groups = groupMateriaEntriesBySlot('MAT1,MAT2.itp,MAT3.spec1');

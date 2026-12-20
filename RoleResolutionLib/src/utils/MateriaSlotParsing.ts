@@ -9,6 +9,8 @@
  * @version 1.0.0
  */
 
+import { splitCsvList } from '@CoreUtilsLib';
+
 /**
  * Sentinel meaning "unrestricted"/"unqualified" for a slot dimension (kind or
  * specifica). Callers that need a named constant for this value (rather than
@@ -17,20 +19,6 @@
  * @type {string}
  */
 const ANY = '*';
-
-/**
- * @function splitCsvList
- * @description Splits a comma-separated string into trimmed, non-empty entries.
- * @param {string} raw - Raw CSV string (entries may have surrounding whitespace;
- *   empty entries, e.g. from a trailing/doubled comma, are dropped).
- * @returns {string[]} Trimmed, non-empty entries in original order.
- */
-export function splitCsvList(raw: string) {
-  return raw
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-}
 
 /**
  * @function groupMateriaEntriesBySlot

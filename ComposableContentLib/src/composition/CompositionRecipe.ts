@@ -7,7 +7,7 @@ import type { NormalizedBlockInstance, RecipeInput } from '../types.js';
 
 import { cloneDeep } from '@CoreUtilsLib';
 import { OutputFormat, isValidOutputFormat } from '../core/EmptyBehavior.js';
-import { RecipeValidationError } from '../errors/ComposableContentError.js';
+import { CompositionRecipeValidationError } from '../errors/ComposableContentError.js';
 
 /**
  * BlockInstance - Configuration for a block instance within a recipe.
@@ -54,7 +54,7 @@ export class CompositionRecipe {
    * @param {BlockInstance[]} definition.blocks Collection of block instances.
    * @param {string} [definition.separator=''] String inserted between rendered blocks.
    * @param {Object} [definition.metadata={}] Arbitrary key-value store for orchestration.
-   * @throws {RecipeValidationError} If ID/Name is missing, format is invalid, or block IDs collide.
+   * @throws {CompositionRecipeValidationError} If ID/Name is missing, format is invalid, or block IDs collide.
    */
   constructor(definition: RecipeInput) {
     if (!definition || typeof definition !== 'object') {
@@ -106,7 +106,7 @@ export class CompositionRecipe {
     }
 
     if (errors.length > 0) {
-      throw new RecipeValidationError(
+      throw new CompositionRecipeValidationError(
         `Invalid recipe: ${errors.join(', ')}`,
         id || 'unknown',
         errors

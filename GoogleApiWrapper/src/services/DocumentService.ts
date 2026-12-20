@@ -7,10 +7,10 @@ import type {
  * @file GoogleApiWrapper/src/services/DocumentService.js
  * @description Stateless service for manipulating Google Documents using Advanced Docs API v1 with batch operations.
  * Provides a fluent API for creating, modifying, and formatting documents, tables, and document structure.
- * @version 4.0 - Refactored using Facade/Delegation pattern.
+ * @version 4.0 - Refactored using Facade/DynamicDelegation pattern.
  */
 
-import { Delegation } from '@CoreUtilsLib';
+import { DynamicDelegation } from '@CoreUtilsLib';
 import { GoogleService } from '../internal/core/GoogleService.js';
 import { DocumentBuilder } from './DocumentBuilder.js';
 export { DocumentBuilder };
@@ -115,7 +115,7 @@ export class DocumentService extends GoogleService {
     this._batchUpdateHandler = new DocumentBatchUpdateHandler(this);
 
     // Delegate methods to managers
-    Delegation.delegateMethods(
+    DynamicDelegation.delegateMethods(
       this,
       [
         {

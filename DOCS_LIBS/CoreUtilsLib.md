@@ -1310,6 +1310,30 @@ frozen immutability, richer payloads) on top of this contract.
    */
 ```
 ---
+#### METHOD: StringUtils.uncapitalize
+- **Scope:** instance
+- **LLM Call Syntax:** `const result = stringUtils.uncapitalize(str);`
+- **Pure JSDoc:**
+```javascript
+/**
+   * Converts the first character of the string to lowercase.
+   * @param {string} str Input string.
+   * @returns {string} String with uncapitalized first character.
+   */
+```
+---
+#### METHOD: StringUtils.capitalizeWords
+- **Scope:** instance
+- **LLM Call Syntax:** `const result = stringUtils.capitalizeWords(str);`
+- **Pure JSDoc:**
+```javascript
+/**
+   * Capitalizes the first letter of every whitespace-separated word and lowercases the rest.
+   * @param {string} str Input string.
+   * @returns {string} Title-cased string.
+   */
+```
+---
 #### METHOD: StringUtils.toCamelCase
 - **Scope:** instance
 - **LLM Call Syntax:** `const result = stringUtils.toCamelCase(str);`
@@ -1711,9 +1735,9 @@ interpolation. Stateless, so all methods are static (matches the
 ---
 <br>
 
-## CLASS: Delegation
-**File Path:** `CoreUtilsLib/src/utils/Delegation.ts`
-**Constructor Usage:** `const instance = new Delegation();`
+## CLASS: DynamicDelegation
+**File Path:** `CoreUtilsLib/src/utils/DynamicDelegation.ts`
+**Constructor Usage:** `const instance = new DynamicDelegation();`
 **Description:** Static utility for wiring facade methods onto a target instance by delegating
 to internal collaborator (manager) objects.
 
@@ -1722,15 +1746,15 @@ to internal collaborator (manager) objects.
 /**
  * Static utility for wiring facade methods onto a target instance by delegating
  * to internal collaborator (manager) objects.
- * @class Delegation
+ * @class DynamicDelegation
  */
 ```
 
-### Methods and properties of Delegation
+### Methods and properties of DynamicDelegation
 
-#### METHOD: Delegation.delegateMethods
+#### METHOD: DynamicDelegation.delegateMethods
 - **Scope:** static
-- **LLM Call Syntax:** `const result = Delegation.delegateMethods(target, delegations, logger);`
+- **LLM Call Syntax:** `const result = DynamicDelegation.delegateMethods(target, delegations, logger);`
 - **Pure JSDoc:**
 ```javascript
 /**
@@ -1749,7 +1773,7 @@ to internal collaborator (manager) objects.
    * class SpreadsheetService {
    *   constructor() {
    *     this._rangeManager = new SpreadsheetRangeManager(this);
-   *     Delegation.delegateMethods(this, [
+   *     DynamicDelegation.delegateMethods(this, [
    *       { manager: this._rangeManager, methods: ['updateRanges', 'getRanges'] }
    *     ]);
    *   }
@@ -1865,10 +1889,22 @@ to internal collaborator (manager) objects.
 - **Pure JSDoc:**
 ```javascript
 /**
-   * Parses a date string using a specific pattern (DD/MM/YYYY, MM/DD/YYYY, or YYYY-MM-DD).
+   * Parses a date string using a specific pattern (DD/MM/YYYY, MM/DD/YYYY, DD-MM-YYYY, YYYY-MM-DD),
+   * optionally followed by a time token (`<date pattern> HH:mm` or `HH:mm:ss`, e.g. 'DD-MM-YYYY HH:mm:ss').
    * @param {string} dateString Formatted date string.
    * @param {string} format Expected format pattern.
    * @returns {Date|null} Parsed Date object or null if unparseable.
+   */
+```
+---
+#### METHOD: DateUtils._parseWithTime
+- **Scope:** instance
+- **LLM Call Syntax:** `dateUtils._parseWithTime();`
+- **Pure JSDoc:**
+```javascript
+/**
+   * Parses "<date> HH:mm[:ss]" with the date part in any pattern parseDateWithFormat supports.
+   * Local time, strict on shape.
    */
 ```
 ---
@@ -2195,6 +2231,33 @@ primitives. Stateless, so all methods are static (matches the
    * boolean) when possible, otherwise returns the original value unchanged.
    * @param {*} value Raw cell data.
    * @returns {*} Coerced primitive, or the original value if not coercible.
+   */
+```
+---
+#### METHOD: CellValueCoercion.parseJson
+- **Scope:** static
+- **LLM Call Syntax:** `const result = CellValueCoercion.parseJson(raw, fallback);`
+- **Pure JSDoc:**
+```javascript
+/**
+   * Parses a JSON cell. Blank/nullish cells (unset, or the '' a live Sheets
+   * round-trip returns) yield `fallback`; malformed JSON still throws.
+   * @param {*} raw Raw cell value (string, or an already-parsed value).
+   * @param {*} fallback Value returned for a blank cell.
+   * @returns {*} Parsed value, the non-string input unchanged, or `fallback`.
+   */
+```
+---
+#### METHOD: CellValueCoercion.toText
+- **Scope:** static
+- **LLM Call Syntax:** `const result = CellValueCoercion.toText(raw);`
+- **Pure JSDoc:**
+```javascript
+/**
+   * Normalizes a raw cell value into text: nullish becomes '', everything
+   * else is stringified.
+   * @param {*} raw Raw cell data.
+   * @returns {string} Cell text.
    */
 ```
 ---
@@ -2899,6 +2962,18 @@ every subsequent `get()` until `reset()`.
 
 ### Methods and properties of BaseError
 
+#### METHOD: BaseError.messageOf
+- **Scope:** static
+- **LLM Call Syntax:** `const result = BaseError.messageOf(error);`
+- **Pure JSDoc:**
+```javascript
+/**
+   * Message of any thrown value: `Error.message`, else `String(value)`.
+   * @param {*} error Caught value.
+   * @returns {string} Human-readable message.
+   */
+```
+---
 #### PROPERTY: BaseError.originalMessage
 - **Scope:** instance
 - **LLM Call Syntax:** `const result = baseError.originalMessage;`
@@ -3044,6 +3119,21 @@ every subsequent `get()` until `reset()`.
  * Day-first strings (GG/MM/AA, GG/MM/AAAA) parse as UTC midnight.
  * @param {Date|string|number|null|undefined} input Multi-format date input.
  * @returns {Date|null} Parsed Date object or null for invalid inputs.
+ */
+```
+
+---
+### FUNCTION: splitCsvList
+- **Source:** `CoreUtilsLib/src/utils/CsvUtils.ts`
+- **LLM Call Syntax:** `const result = splitCsvList(raw);`
+- **Pure JSDoc:**
+```javascript
+/**
+ * @function splitCsvList
+ * @description Splits a comma-separated string into trimmed, non-empty entries.
+ * @param {string} raw - Raw CSV string (entries may have surrounding whitespace;
+ *   empty entries, e.g. from a trailing/doubled comma, are dropped).
+ * @returns {string[]} Trimmed, non-empty entries in original order.
  */
 ```
 

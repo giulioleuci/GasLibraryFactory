@@ -1,11 +1,11 @@
 /**
- * @file CoreUtilsLib/src/__tests__/Delegation.test.js
- * @description Unit tests for the shared Facade/Delegation-pattern helper.
+ * @file CoreUtilsLib/src/__tests__/DynamicDelegation.test.js
+ * @description Unit tests for the shared Facade/DynamicDelegation-pattern helper.
  */
 
-import { Delegation } from '../utils/Delegation.js';
+import { DynamicDelegation } from '../utils/DynamicDelegation.js';
 
-describe('Delegation.delegateMethods', () => {
+describe('DynamicDelegation.delegateMethods', () => {
   it('binds manager methods onto the target with manager as this', () => {
     const target = {} as { getValue: () => number };
     const manager = {
@@ -15,7 +15,7 @@ describe('Delegation.delegateMethods', () => {
       }
     };
 
-    Delegation.delegateMethods(target, [{ manager, methods: ['getValue'] }]);
+    DynamicDelegation.delegateMethods(target, [{ manager, methods: ['getValue'] }]);
 
     expect(typeof target.getValue).toBe('function');
     expect(target.getValue()).toBe(42);
@@ -26,7 +26,7 @@ describe('Delegation.delegateMethods', () => {
     const managerA = { foo: () => 'foo-result' };
     const managerB = { bar: () => 'bar-result' };
 
-    Delegation.delegateMethods(target, [
+    DynamicDelegation.delegateMethods(target, [
       { manager: managerA, methods: ['foo'] },
       { manager: managerB, methods: ['bar'] }
     ]);
@@ -39,7 +39,9 @@ describe('Delegation.delegateMethods', () => {
     const target: { missingMethod?: unknown; notAFunction?: unknown } = {};
     const manager = { notAFunction: 'nope' };
 
-    Delegation.delegateMethods(target, [{ manager, methods: ['missingMethod', 'notAFunction'] }]);
+    DynamicDelegation.delegateMethods(target, [
+      { manager, methods: ['missingMethod', 'notAFunction'] }
+    ]);
 
     expect(target.missingMethod).toBeUndefined();
     expect(target.notAFunction).toBeUndefined();
@@ -50,7 +52,7 @@ describe('Delegation.delegateMethods', () => {
     const manager = { notAFunction: 'nope' };
     const logger = { warn: jest.fn() };
 
-    Delegation.delegateMethods(
+    DynamicDelegation.delegateMethods(
       target,
       [{ manager, methods: ['missingMethod', 'notAFunction'] }],
       logger
@@ -64,7 +66,7 @@ describe('Delegation.delegateMethods', () => {
 
   it('returns the target for convenience chaining', () => {
     const target = {};
-    const result = Delegation.delegateMethods(target, []);
+    const result = DynamicDelegation.delegateMethods(target, []);
     expect(result).toBe(target);
   });
 
@@ -82,7 +84,7 @@ describe('Delegation.delegateMethods', () => {
     }
     const manager = new Counter();
 
-    Delegation.delegateMethods(target, [{ manager, methods: ['increment'] }]);
+    DynamicDelegation.delegateMethods(target, [{ manager, methods: ['increment'] }]);
 
     expect(target.increment()).toBe(1);
     expect(target.increment()).toBe(2);

@@ -45,4 +45,31 @@ export class CellValueCoercion {
 
     return value;
   }
+
+  /**
+   * Parses a JSON cell. Blank/nullish cells (unset, or the '' a live Sheets
+   * round-trip returns) yield `fallback`; malformed JSON still throws.
+   * @param {*} raw Raw cell value (string, or an already-parsed value).
+   * @param {*} fallback Value returned for a blank cell.
+   * @returns {*} Parsed value, the non-string input unchanged, or `fallback`.
+   */
+  static parseJson<T>(raw: unknown, fallback: T): T {
+    if (raw === null || raw === undefined) {
+      return fallback;
+    }
+    if (typeof raw !== 'string') {
+      return raw as T;
+    }
+    return raw.trim() === '' ? fallback : (JSON.parse(raw) as T);
+  }
+
+  /**
+   * Normalizes a raw cell value into text: nullish becomes '', everything
+   * else is stringified.
+   * @param {*} raw Raw cell data.
+   * @returns {string} Cell text.
+   */
+  static toText(raw: unknown): string {
+    return raw === null || raw === undefined ? '' : String(raw);
+  }
 }

@@ -7,7 +7,7 @@ import { ImportError } from '../ImportError.js';
 import { LoadError } from '../LoadError.js';
 import { SourceError } from '../SourceError.js';
 import { TransformError } from '../TransformError.js';
-import { ConfigurationError } from '../ConfigurationError.js';
+import { ImportConfigurationError } from '../ImportConfigurationError.js';
 
 describe('GasDataImporter Error Classes - Comprehensive Test Suite', () => {
   // ===================================================================
@@ -359,24 +359,24 @@ describe('GasDataImporter Error Classes - Comprehensive Test Suite', () => {
   });
 
   // ===================================================================
-  // ConfigurationError - Configuration Errors
+  // ImportConfigurationError - Configuration Errors
   // ===================================================================
-  describe('ConfigurationError - Configuration Errors', () => {
+  describe('ImportConfigurationError - Configuration Errors', () => {
     describe('Constructor', () => {
       it('should create instance with message only', () => {
-        const error = new ConfigurationError('Invalid configuration');
+        const error = new ImportConfigurationError('Invalid configuration');
         expect(error).toBeInstanceOf(Error);
         expect(error).toBeInstanceOf(ImportError);
-        expect(error).toBeInstanceOf(ConfigurationError);
+        expect(error).toBeInstanceOf(ImportConfigurationError);
         expect((error as ImportError).message).toBe('Invalid configuration');
-        expect((error as ImportError).name).toBe('ConfigurationError');
+        expect((error as ImportError).name).toBe('ImportConfigurationError');
         expect((error as ImportError).code).toBe('CONFIGURATION_ERROR'); // default
       });
 
       it('should create instance with custom code', () => {
-        const error = new ConfigurationError('Missing field', 'MISSING_FIELD');
+        const error = new ImportConfigurationError('Missing field', 'MISSING_FIELD');
         expect((error as ImportError).code).toBe('MISSING_FIELD');
-        expect((error as ImportError).name).toBe('ConfigurationError');
+        expect((error as ImportError).name).toBe('ImportConfigurationError');
       });
 
       it('should accept context with config-specific fields', () => {
@@ -385,29 +385,29 @@ describe('GasDataImporter Error Classes - Comprehensive Test Suite', () => {
           expected: 'string',
           received: 'undefined'
         };
-        const error = new ConfigurationError('Invalid type', 'INVALID_TYPE', context);
+        const error = new ImportConfigurationError('Invalid type', 'INVALID_TYPE', context);
         expect((error as ImportError).context).toEqual(context);
       });
     });
 
     describe('Inheritance', () => {
       it('should inherit from ImportError', () => {
-        const error = new ConfigurationError('Test');
+        const error = new ImportConfigurationError('Test');
         expect(error instanceof ImportError).toBe(true);
         expect(error instanceof Error).toBe(true);
       });
 
       it('should have toJSON method from ImportError', () => {
-        const error = new ConfigurationError('Test', 'CODE', { field: 'targetTable' });
+        const error = new ImportConfigurationError('Test', 'CODE', { field: 'targetTable' });
         const json = error.toJSON();
-        expect(json.name).toBe('ConfigurationError');
+        expect(json.name).toBe('ImportConfigurationError');
         expect(json.code).toBe('CODE');
         expect(json.context).toEqual({ field: 'targetTable' });
       });
 
       it('should have toString method from ImportError', () => {
-        const error = new ConfigurationError('Invalid config', 'CONFIG_INVALID');
-        expect(error.toString()).toBe('[ConfigurationError] CONFIG_INVALID: Invalid config');
+        const error = new ImportConfigurationError('Invalid config', 'CONFIG_INVALID');
+        expect(error.toString()).toBe('[ImportConfigurationError] CONFIG_INVALID: Invalid config');
       });
     });
   });
@@ -421,7 +421,7 @@ describe('GasDataImporter Error Classes - Comprehensive Test Suite', () => {
       const loadError = new LoadError('Load');
       const sourceError = new SourceError('Source');
       const transformError = new TransformError('Transform');
-      const configError = new ConfigurationError('Config');
+      const configError = new ImportConfigurationError('Config');
 
       // All are ImportErrors
       expect(importError instanceof ImportError).toBe(true);
@@ -436,7 +436,7 @@ describe('GasDataImporter Error Classes - Comprehensive Test Suite', () => {
       expect(sourceError instanceof SourceError).toBe(true);
       expect(sourceError instanceof TransformError).toBe(false);
       expect(transformError instanceof TransformError).toBe(true);
-      expect(transformError instanceof ConfigurationError).toBe(false);
+      expect(transformError instanceof ImportConfigurationError).toBe(false);
     });
 
     it('should have different names for each error type', () => {
@@ -445,7 +445,7 @@ describe('GasDataImporter Error Classes - Comprehensive Test Suite', () => {
         new LoadError('Test'),
         new SourceError('Test'),
         new TransformError('Test'),
-        new ConfigurationError('Test')
+        new ImportConfigurationError('Test')
       ];
 
       const names = errors.map((e) => (e as ImportError).name);
@@ -454,7 +454,7 @@ describe('GasDataImporter Error Classes - Comprehensive Test Suite', () => {
         'LoadError',
         'SourceError',
         'TransformError',
-        'ConfigurationError'
+        'ImportConfigurationError'
       ]);
     });
 
@@ -463,7 +463,7 @@ describe('GasDataImporter Error Classes - Comprehensive Test Suite', () => {
         new LoadError('Load', 'L1', { table: 'T1' }),
         new SourceError('Source', 'S1', { type: 'T2' }),
         new TransformError('Transform', 'T1', { col: 'C1' }),
-        new ConfigurationError('Config', 'C1', { field: 'F1' })
+        new ImportConfigurationError('Config', 'C1', { field: 'F1' })
       ];
 
       errors.forEach((error) => {

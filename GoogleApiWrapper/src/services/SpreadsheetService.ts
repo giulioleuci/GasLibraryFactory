@@ -6,10 +6,10 @@ import type {
 /**
  * @file GoogleApiWrapper/src/services/SpreadsheetService.js
  * @description BATCH-FIRST Spreadsheet Service with Advanced Sheets API.
- * @version 4.0 - Refactored using Facade/Delegation pattern.
+ * @version 4.0 - Refactored using Facade/DynamicDelegation pattern.
  */
 
-import { Delegation } from '@CoreUtilsLib';
+import { DynamicDelegation } from '@CoreUtilsLib';
 import { GoogleService } from '../internal/core/GoogleService.js';
 import { SpreadsheetRangeManager } from '../internal/services-managers/SpreadsheetRangeManager.js';
 import { SpreadsheetGridManager } from '../internal/services-managers/SpreadsheetGridManager.js';
@@ -19,7 +19,7 @@ import { SpreadsheetHybridManager } from '../internal/services-managers/Spreadsh
 /**
  * @class SpreadsheetService
  * @extends GoogleService
- * @description Orchestrator for Google Sheets operations. Implements Facade/Delegation pattern across Range, Grid, Metadata, and Hybrid managers. Optimizes performance via Advanced Sheets API batching and intelligent metadata caching.
+ * @description Orchestrator for Google Sheets operations. Implements Facade/DynamicDelegation pattern across Range, Grid, Metadata, and Hybrid managers. Optimizes performance via Advanced Sheets API batching and intelligent metadata caching.
  *
  * @property {SpreadsheetMetadataCache} _metadataCache Internal metadata registry.
  * @property {SpreadsheetRangeManager} _rangeManager Logic for cell value mutations.
@@ -94,7 +94,7 @@ export class SpreadsheetService extends GoogleService {
     this._hybridManager = new SpreadsheetHybridManager(this);
 
     // Delegate methods
-    Delegation.delegateMethods(this, [
+    DynamicDelegation.delegateMethods(this, [
       {
         manager: this._metadataCache,
         methods: [

@@ -11,7 +11,7 @@ import { SourceStrategyFactory } from '../internal/extract-strategies/SourceStra
 import { Transformer } from '../pipeline/Transformer.js';
 import { Loader } from '../internal/load/Loader.js';
 import { ImportError } from '../internal/errors/ImportError.js';
-import { ConfigurationError } from '../internal/errors/ConfigurationError.js';
+import { ImportConfigurationError } from '../internal/errors/ImportConfigurationError.js';
 import { ImportCheckpoint } from '../ImportCheckpoint.js';
 import { MockFactory } from '../../../test/fakes/index.js';
 
@@ -438,7 +438,7 @@ describe('ImportEngine - Comprehensive Test Suite', () => {
   describe('Error Handling', () => {
     it('should wrap configuration errors in ImportError', () => {
       const invalidRecipe = { name: 'Invalid' };
-      const configError = new ConfigurationError('Invalid config', 'INVALID_CONFIG');
+      const configError = new ImportConfigurationError('Invalid config', 'INVALID_CONFIG');
 
       mockedImportConfiguration.mockImplementation(() => {
         throw configError;
@@ -448,7 +448,7 @@ describe('ImportEngine - Comprehensive Test Suite', () => {
         engine.runImport(invalidRecipe);
         fail('Should have thrown ImportError');
       } catch (error) {
-        expect(error).toBeInstanceOf(ConfigurationError);
+        expect(error).toBeInstanceOf(ImportConfigurationError);
       }
     });
 
@@ -582,7 +582,7 @@ describe('ImportEngine - Comprehensive Test Suite', () => {
       const invalidRecipe = { name: 'Invalid' };
 
       mockedImportConfiguration.mockImplementation(() => {
-        throw new ConfigurationError('Missing source', 'MISSING_SOURCE');
+        throw new ImportConfigurationError('Missing source', 'MISSING_SOURCE');
       });
 
       const result = engine.validateRecipe(invalidRecipe);

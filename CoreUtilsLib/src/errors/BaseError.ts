@@ -72,6 +72,15 @@ export class BaseError<Context = ErrorContext | null> extends Error {
   }
 
   /**
+   * Message of any thrown value: `Error.message`, else `String(value)`.
+   * @param {*} error Caught value.
+   * @returns {string} Human-readable message.
+   */
+  static messageOf(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
+  }
+
+  /**
    * Gets the original error message if one exists.
    *
    * @returns {string|null} The original error message or null

@@ -129,14 +129,20 @@ export class DateUtils {
   }
 
   /**
-   * Parses a date string using a specific pattern (DD/MM/YYYY, MM/DD/YYYY, or YYYY-MM-DD).
+   * Parses a date string using a specific pattern (DD/MM/YYYY, MM/DD/YYYY, DD-MM-YYYY, YYYY-MM-DD),
+   * optionally followed by a time token (`<date pattern> HH:mm` or `HH:mm:ss`, e.g. 'DD-MM-YYYY HH:mm:ss').
    * @param {string} dateString Formatted date string.
    * @param {string} format Expected format pattern.
    * @returns {Date|null} Parsed Date object or null if unparseable.
    */
-  parseDateWithFormat(dateString: string, format: string) {
+  parseDateWithFormat(dateString: string, format: string): Date | null {
     if (!dateString || !format) {
       return null;
+    }
+
+    const dateTime = /^(\S+)\s+HH:mm(:ss)?$/i.exec(format.trim());
+    if (dateTime) {
+      return this._parseWithTime(dateString, dateTime[1]!, dateTime[2] !== undefined);
     }
 
     const formatUpper = format.toUpperCase();
@@ -154,6 +160,12 @@ export class DateUtils {
         return null;
       }
       [month, day, year] = parts;
+    } else if (formatUpper === 'DD-MM-YYYY') {
+      const parts = dateString.split('-');
+      if (parts.length !== 3) {
+        return null;
+      }
+      [day, month, year] = parts;
     } else if (formatUpper === 'YYYY-MM-DD') {
       const parts = dateString.split('-');
       if (parts.length !== 3) {
@@ -167,6 +179,27 @@ export class DateUtils {
 
     const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
     return isNaN(date.getTime()) ? null : date;
+  }
+
+  /**
+   * Parses "<date> HH:mm[:ss]" with the date part in any pattern parseDateWithFormat supports.
+   * Local time, strict on shape.
+   */
+  private _parseWithTime(
+    dateString: string,
+    datePattern: string,
+    withSeconds: boolean
+  ): Date | null {
+    const m = /^(\S+)\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(dateString.trim());
+    if (!m || (m[4] !== undefined) !== withSeconds) {
+      return null;
+    }
+    const date = this.parseDateWithFormat(m[1]!, datePattern);
+    if (!date) {
+      return null;
+    }
+    date.setHours(parseInt(m[2]!), parseInt(m[3]!), m[4] === undefined ? 0 : parseInt(m[4]));
+    return date;
   }
 
   /**

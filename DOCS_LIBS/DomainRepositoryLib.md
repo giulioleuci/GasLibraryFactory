@@ -210,6 +210,27 @@
    */
 ```
 ---
+#### METHOD: Repository.findAllCached
+- **Scope:** instance
+- **LLM Call Syntax:** `const result = repository.findAllCached();`
+- **Pure JSDoc:**
+```javascript
+/**
+   * `findAll()` memoized per repository instance, for small stable lookup tables.
+   * Dropped by any write through this repository, or by `clearAllCached()`; writes
+   * made by other instances or directly on the sheet are not seen until then.
+   * @returns {Array<Object>} The cached entity list (do not mutate it).
+   */
+```
+---
+#### METHOD: Repository.clearAllCached
+- **Scope:** instance
+- **LLM Call Syntax:** `repository.clearAllCached();`
+- **Pure JSDoc:**
+```javascript
+/** Drops the `findAllCached()` memo. */
+```
+---
 #### METHOD: Repository.exists
 - **Scope:** instance
 - **LLM Call Syntax:** `const result = repository.exists(specification);`

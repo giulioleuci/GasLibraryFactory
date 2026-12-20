@@ -577,6 +577,89 @@ Implements cell-level substitutions and structural expansions (matrices, dynamic
 /** No comment available */
 ```
 ---
+#### METHOD: DocumentProcessorTagScanner._parseListBlock
+- **Scope:** instance
+- **LLM Call Syntax:** `const result = documentProcessorTagScanner._parseListBlock(text, start);`
+- **Pure JSDoc:**
+```javascript
+/**
+   * @description Parses the `{{#bullet_list:expr}}...{{/bullet_list}}` /
+   * `{{#number_list:expr}}...{{/number_list}}` block opening at `start`,
+   * matching each closing tag to its own opener (depth-aware, so a list of the
+   * same type can nest).
+   * @param {string} text Raw paragraph text.
+   * @param {number} start Offset of the outermost opening tag.
+   * @returns {Object|null} Block tree, or null when the block is never closed.
+   * @private
+   */
+```
+---
+#### METHOD: DocumentProcessorTagScanner._resolveListData
+- **Scope:** instance
+- **LLM Call Syntax:** `const result = documentProcessorTagScanner._resolveListData();`
+- **Pure JSDoc:**
+```javascript
+/**
+   * @description Resolves a list data source against `context` (applying pipe
+   * filters) and enforces MAX_ITERATIONS.
+   * @returns {Array|null} The array, or null when the path is not an array.
+   * @private
+   */
+```
+---
+#### METHOD: DocumentProcessorTagScanner._listItemTemplate
+- **Scope:** instance
+- **LLM Call Syntax:** `documentProcessorTagScanner._listItemTemplate();`
+- **Pure JSDoc:**
+```javascript
+/**
+   * @description Item template of one list block: its body with any nested list
+   * blocks cut out, trimmed. `runs` (captured relative to the RAW paragraph text)
+   * are rebased onto the template's own offsets so downstream style lookups
+   * (_buildStyledSegments/_styleAt) compare like-for-like.
+   * @private
+   */
+```
+---
+#### METHOD: DocumentProcessorTagScanner._buildListChildren
+- **Scope:** instance
+- **LLM Call Syntax:** `const result = documentProcessorTagScanner._buildListChildren();`
+- **Pure JSDoc:**
+```javascript
+/**
+   * @description For every item of `dataArray`, resolves the lists nested inside
+   * `node` against that item (falling back to the outer contexts). A nested list
+   * whose data is missing or not an array yields no entry — that item simply
+   * has no sub-list.
+   * @returns {Array<Array<Object>>} One array of sub-lists per item, aligned with `dataArray`.
+   * @private
+   */
+```
+---
+#### METHOD: DocumentProcessorTagScanner._renderListSurround
+- **Scope:** instance
+- **LLM Call Syntax:** `const result = documentProcessorTagScanner._renderListSurround(fullText, start, length, context, runs);`
+- **Pure JSDoc:**
+```javascript
+/**
+   * @description Renders a paragraph that holds text besides its
+   * `{{#bullet_list:...}}...{{/bullet_list}}` block. The block is swapped for a
+   * same-length run of U+E000 (so captured run offsets stay valid) and the whole
+   * paragraph is rendered once: that evaluates any enclosing inline
+   * `{{#x}}...{{/x}}` / `{{^x}}...{{/x}}` section, then the rendered text is
+   * split at the surviving run into the part before and after the list. If no
+   * run survives, an enclosing section discarded the list (`hasList: false`) and
+   * `before` is the whole rendered paragraph.
+   * @param {string} fullText Raw paragraph text.
+   * @param {number} start Offset of the list block in `fullText`.
+   * @param {number} length Length of the list block.
+   * @param {Object|null} context Data context.
+   * @param {Array<Object>} runs Captured paragraph runs (raw-text offsets).
+   * @returns {{before: Array<Object>, after: Array<Object>, hasList: boolean}}
+   * @private
+   */
+```
+---
 #### METHOD: DocumentProcessorTagScanner._analyzeConditionalSections
 - **Scope:** instance
 - **LLM Call Syntax:** `const result = documentProcessorTagScanner._analyzeConditionalSections(textMatches, context);`
@@ -749,6 +832,18 @@ Implements cell-level substitutions and structural expansions (matrices, dynamic
    */
 ```
 ---
+#### METHOD: DocumentProcessorInjector._textStyleRequest
+- **Scope:** instance
+- **LLM Call Syntax:** `documentProcessorInjector._textStyleRequest();`
+- **Pure JSDoc:**
+```javascript
+/**
+   * @description `updateTextStyle` request that applies `style` and clears every other reset field,
+   * so the span never keeps formatting inherited from the text before it (see TEXT_STYLE_RESET_FIELDS).
+   * @private
+   */
+```
+---
 #### METHOD: DocumentProcessorInjector._rebaseSourceRuns
 - **Scope:** instance
 - **LLM Call Syntax:** `const result = documentProcessorInjector._rebaseSourceRuns(runs, shift);`
@@ -801,6 +896,24 @@ Implements cell-level substitutions and structural expansions (matrices, dynamic
 - **Pure JSDoc:**
 ```javascript
 /** No comment available */
+```
+---
+#### METHOD: DocumentProcessorInjector._createSpanSubstitutionRequests
+- **Scope:** instance
+- **LLM Call Syntax:** `const result = documentProcessorInjector._createSpanSubstitutionRequests(op);`
+- **Pure JSDoc:**
+```javascript
+/**
+   * @description Text substitution for a paragraph/cell that contains non-text
+   * elements (U+FFFC: footnote references, inline images, chips). Rewriting the
+   * whole paragraph would delete those elements, so only each changed `value`
+   * segment's own span is replaced, last to first so earlier indices stay valid.
+   * ponytail: a section/partial whose raw span itself contains an element still
+   * deletes it (its rendered copy is stripped of U+FFFC); split such paragraphs.
+   * @param {TextSubstitution} op Operation carrying scanner segments.
+   * @returns {Array<Object>} deleteContentRange/insertText/updateTextStyle requests.
+   * @private
+   */
 ```
 ---
 #### METHOD: DocumentProcessorInjector._createDeleteRangeRequests

@@ -55,6 +55,8 @@ function getArg(name: string) {
 const mode = getArg('mode') || 'testing';
 const onlineTestsFlag = getArg('online-tests');
 const includeOfflineTestsFlag = getArg('include-offline-tests');
+// --test-framework=false: leave GasOnlineTestFramework (runner, testContext, SmartAssert…) out of Code.js
+const withTestFramework = getArg('test-framework') !== 'false';
 
 const includeOnlineTests =
   mode === 'testing' && (onlineTestsFlag !== undefined ? onlineTestsFlag !== 'false' : true);
@@ -80,9 +82,10 @@ const appsscriptSrc = path.join(rootDir, 'appsscript.json');
 const appsscriptDest = path.join(distDir, 'appsscript.json');
 
 const webpackCmd =
-  mode === 'production'
+  (mode === 'production'
     ? 'npx webpack --mode production'
-    : 'npx webpack --mode production --env readable';
+    : 'npx webpack --mode production --env readable') +
+  (withTestFramework ? '' : ' --env noTestFramework');
 
 // Extra step when including offline tests: generate entries + webpack test build + V8 patches
 const TOTAL_STEPS = mode === 'testoffline' ? (includeOfflineTests ? 10 : 8) : 7;

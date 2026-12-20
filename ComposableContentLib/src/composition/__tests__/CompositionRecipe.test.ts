@@ -6,7 +6,7 @@ import { jest } from '@jest/globals';
 
 import { CompositionRecipe } from '../CompositionRecipe.js';
 import { OutputFormat } from '../../core/EmptyBehavior.js';
-import { RecipeValidationError } from '../../errors/ComposableContentError.js';
+import { CompositionRecipeValidationError } from '../../errors/ComposableContentError.js';
 import { MockFactory } from '../../../../test/fakes';
 
 describe('CompositionRecipe', () => {
@@ -89,7 +89,7 @@ describe('CompositionRecipe', () => {
             name: 'Test',
             blocks: [{ instanceId: 'b1', blockType: 'test' }]
           })
-      ).toThrow(RecipeValidationError);
+      ).toThrow(CompositionRecipeValidationError);
     });
 
     it('should throw if name is missing', () => {
@@ -100,7 +100,7 @@ describe('CompositionRecipe', () => {
             id: 'test',
             blocks: [{ instanceId: 'b1', blockType: 'test' }]
           })
-      ).toThrow(RecipeValidationError);
+      ).toThrow(CompositionRecipeValidationError);
     });
 
     it('should throw on invalid output format', () => {
@@ -112,7 +112,7 @@ describe('CompositionRecipe', () => {
             outputFormat: 'invalid',
             blocks: [{ instanceId: 'b1', blockType: 'test' }]
           })
-      ).toThrow(RecipeValidationError);
+      ).toThrow(CompositionRecipeValidationError);
     });
 
     it('should throw if blocks is not an array', () => {
@@ -124,7 +124,7 @@ describe('CompositionRecipe', () => {
             // @ts-expect-error Exercise existing validation with deliberately invalid input.
             blocks: 'not-an-array'
           })
-      ).toThrow(RecipeValidationError);
+      ).toThrow(CompositionRecipeValidationError);
     });
 
     it('should throw if block instanceId is missing', () => {
@@ -136,7 +136,7 @@ describe('CompositionRecipe', () => {
             // @ts-expect-error Exercise existing validation with deliberately invalid input.
             blocks: [{ blockType: 'test' }]
           })
-      ).toThrow(RecipeValidationError);
+      ).toThrow(CompositionRecipeValidationError);
     });
 
     it('should throw if block blockType is missing', () => {
@@ -148,7 +148,7 @@ describe('CompositionRecipe', () => {
             // @ts-expect-error Exercise existing validation with deliberately invalid input.
             blocks: [{ instanceId: 'b1' }]
           })
-      ).toThrow(RecipeValidationError);
+      ).toThrow(CompositionRecipeValidationError);
     });
 
     it('should throw on duplicate instanceIds', () => {
@@ -162,7 +162,7 @@ describe('CompositionRecipe', () => {
               { instanceId: 'dup', blockType: 'other' }
             ]
           })
-      ).toThrow(RecipeValidationError);
+      ).toThrow(CompositionRecipeValidationError);
     });
   });
 

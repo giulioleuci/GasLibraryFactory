@@ -29,7 +29,7 @@ export { ImportError } from './src/internal/errors/ImportError.js';
 export { SourceError } from './src/internal/errors/SourceError.js';
 export { TransformError } from './src/internal/errors/TransformError.js';
 export { LoadError } from './src/internal/errors/LoadError.js';
-export { ConfigurationError } from './src/internal/errors/ConfigurationError.js';
+export { ImportConfigurationError } from './src/internal/errors/ImportConfigurationError.js';
 
 export type {
   ImportRow,

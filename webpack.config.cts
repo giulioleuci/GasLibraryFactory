@@ -23,7 +23,10 @@ function emitOnlineTest(source: string, destination: string) {
   fs.writeFileSync(destination, result.code);
 }
 
-export = (env: { readable?: boolean } = {}, _argv: object = {}): Configuration => {
+export = (
+  env: { readable?: boolean; noTestFramework?: boolean } = {},
+  _argv: object = {}
+): Configuration => {
   const readable = !!(env && env.readable);
 
   const config: Configuration = {
@@ -55,7 +58,10 @@ export = (env: { readable?: boolean } = {}, _argv: object = {}): Configuration =
         '@ContextEngine': path.resolve(rootDir, 'ContextEngine'),
         '@GasDataImporter': path.resolve(rootDir, 'GasDataImporter'),
         '@DomainRepositoryLib': path.resolve(rootDir, 'DomainRepositoryLib'),
-        '@GasOnlineTestFramework': path.resolve(rootDir, 'GasOnlineTestFramework'),
+        '@GasOnlineTestFramework': path.resolve(
+          rootDir,
+          env && env.noTestFramework ? 'test/fakes/empty-framework.ts' : 'GasOnlineTestFramework'
+        ),
         '@RoleResolutionLib': path.resolve(rootDir, 'RoleResolutionLib'),
         '@ComposableContentLib': path.resolve(rootDir, 'ComposableContentLib'),
         '@GasSchemaValidatorLib': path.resolve(rootDir, 'GasSchemaValidatorLib')

@@ -10,7 +10,7 @@ import { ImportError } from './ImportError.js';
  * @class
  * @extends ImportError
  */
-class ConfigurationError extends ImportError {
+class ImportConfigurationError extends ImportError {
   /**
    * Initializes configuration exception with diagnostic code and structural context.
    * @param {string} message Descriptive error explanation.
@@ -23,8 +23,8 @@ class ConfigurationError extends ImportError {
     context: Record<string, unknown> | null = {}
   ) {
     super(message, code, context);
-    this.name = 'ConfigurationError';
+    this.name = 'ImportConfigurationError';
   }
 }
 
-export { ConfigurationError };
+export { ImportConfigurationError };

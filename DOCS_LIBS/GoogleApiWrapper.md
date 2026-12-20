@@ -763,14 +763,14 @@ needs to touch `Session` directly.
 ## CLASS: SpreadsheetService
 **File Path:** `GoogleApiWrapper/src/services/SpreadsheetService.ts`
 **Constructor Usage:** `const instance = new SpreadsheetService();`
-**Description:** Orchestrator for Google Sheets operations. Implements Facade/Delegation pattern across Range, Grid, Metadata, and Hybrid managers. Optimizes performance via Advanced Sheets API batching and intelligent metadata caching.
+**Description:** Orchestrator for Google Sheets operations. Implements Facade/DynamicDelegation pattern across Range, Grid, Metadata, and Hybrid managers. Optimizes performance via Advanced Sheets API batching and intelligent metadata caching.
 
 ### Raw JSDoc Context:
 ```javascript
 /**
  * @class SpreadsheetService
  * @extends GoogleService
- * @description Orchestrator for Google Sheets operations. Implements Facade/Delegation pattern across Range, Grid, Metadata, and Hybrid managers. Optimizes performance via Advanced Sheets API batching and intelligent metadata caching.
+ * @description Orchestrator for Google Sheets operations. Implements Facade/DynamicDelegation pattern across Range, Grid, Metadata, and Hybrid managers. Optimizes performance via Advanced Sheets API batching and intelligent metadata caching.
  *
  * @property {SpreadsheetMetadataCache} _metadataCache Internal metadata registry.
  * @property {SpreadsheetRangeManager} _rangeManager Logic for cell value mutations.

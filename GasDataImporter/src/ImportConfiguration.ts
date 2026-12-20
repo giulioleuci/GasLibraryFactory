@@ -5,7 +5,7 @@ import type { ImporterLogger, ImportRecipe, LoadConfig, TransformConfig } from '
  * @author GasLibraryFactory
  */
 
-import { ConfigurationError } from './internal/errors/ConfigurationError.js';
+import { ImportConfigurationError } from './internal/errors/ImportConfigurationError.js';
 
 /**
  * Validator and value object for ETL import recipes, ensuring structural integrity and providing normalized access to source, transform, and load configurations.
@@ -57,7 +57,7 @@ class ImportConfiguration {
    * @param {Object} [recipe.transform] Optional data transformation rules.
    * @param {Object} recipe.load persistence and conflict resolution strategy.
    * @param {Object} [logger=console] Diagnostic output interface.
-   * @throws {ConfigurationError} If recipe structure is invalid or required fields are missing.
+   * @throws {ImportConfigurationError} If recipe structure is invalid or required fields are missing.
    */
   constructor(recipe: unknown, logger: ImporterLogger = console as Console & ImporterLogger) {
     this._logger = logger;
@@ -69,16 +69,16 @@ class ImportConfiguration {
    * Orchestrates full recipe validation across root, source, transform, and load segments.
    * @private
    * @param {Object} recipe target configuration to validate.
-   * @throws {ConfigurationError} On first detected structural violation.
+   * @throws {ImportConfigurationError} On first detected structural violation.
    */
   _validate(recipe: unknown): asserts recipe is ImportRecipe {
     // Validate root structure
     if (!recipe || typeof recipe !== 'object') {
-      throw new ConfigurationError('Recipe must be an object', 'INVALID_RECIPE');
+      throw new ImportConfigurationError('Recipe must be an object', 'INVALID_RECIPE');
     }
 
     if (!(recipe as ImportRecipe).name || typeof (recipe as ImportRecipe).name !== 'string') {
-      throw new ConfigurationError('Recipe must have a name (string)', 'MISSING_NAME');
+      throw new ImportConfigurationError('Recipe must have a name (string)', 'MISSING_NAME');
     }
 
     // Validate source configuration
@@ -97,15 +97,18 @@ class ImportConfiguration {
    * Enforces extraction source requirements based on strategy type (e.g., SheetById, Folder).
    * @private
    * @param {Object} source Source configuration segment.
-   * @throws {ConfigurationError} If type is unknown or type-specific identifiers are missing.
+   * @throws {ImportConfigurationError} If type is unknown or type-specific identifiers are missing.
    */
   _validateSource(source: unknown) {
     if (!source || typeof source !== 'object') {
-      throw new ConfigurationError('Recipe must have a source configuration', 'MISSING_SOURCE');
+      throw new ImportConfigurationError(
+        'Recipe must have a source configuration',
+        'MISSING_SOURCE'
+      );
     }
 
     if (!ImportConfiguration.VALID_SOURCE_TYPES.includes((source as SourceConfiguration).type)) {
-      throw new ConfigurationError(
+      throw new ImportConfigurationError(
         `Invalid source type: ${(source as SourceConfiguration).type}. Valid types: ${ImportConfiguration.VALID_SOURCE_TYPES.join(', ')}`,
         'INVALID_SOURCE_TYPE',
         { sourceType: (source as SourceConfiguration).type }
@@ -116,7 +119,10 @@ class ImportConfiguration {
       !(source as SourceConfiguration).config ||
       typeof (source as SourceConfiguration).config !== 'object'
     ) {
-      throw new ConfigurationError('Source must have a config object', 'MISSING_SOURCE_CONFIG');
+      throw new ImportConfigurationError(
+        'Source must have a config object',
+        'MISSING_SOURCE_CONFIG'
+      );
     }
 
     // Validate type-specific requirements
@@ -125,7 +131,7 @@ class ImportConfiguration {
         !(source as SourceConfiguration).config.sheetId ||
         typeof (source as SourceConfiguration).config.sheetId !== 'string'
       ) {
-        throw new ConfigurationError(
+        throw new ImportConfigurationError(
           'SheetById source requires config.sheetId (string)',
           'MISSING_SHEET_ID'
         );
@@ -135,7 +141,7 @@ class ImportConfiguration {
         !(source as SourceConfiguration).config.folderId ||
         typeof (source as SourceConfiguration).config.folderId !== 'string'
       ) {
-        throw new ConfigurationError(
+        throw new ImportConfigurationError(
           'Folder source requires config.folderId (string)',
           'MISSING_FOLDER_ID'
         );
@@ -147,11 +153,11 @@ class ImportConfiguration {
    * Validates optional transformation blocks including field mappings, calculations, and normalization rules.
    * @private
    * @param {Object} transform Transform configuration segment.
-   * @throws {ConfigurationError} If sub-blocks are not objects or validation rules are malformed.
+   * @throws {ImportConfigurationError} If sub-blocks are not objects or validation rules are malformed.
    */
   _validateTransform(transform: unknown) {
     if (typeof transform !== 'object') {
-      throw new ConfigurationError(
+      throw new ImportConfigurationError(
         'Transform configuration must be an object',
         'INVALID_TRANSFORM'
       );
@@ -162,7 +168,7 @@ class ImportConfiguration {
       (transform as TransformConfig).mapping &&
       typeof (transform as TransformConfig).mapping !== 'object'
     ) {
-      throw new ConfigurationError('Transform mapping must be an object', 'INVALID_MAPPING');
+      throw new ImportConfigurationError('Transform mapping must be an object', 'INVALID_MAPPING');
     }
 
     // Validate calculated if present
@@ -170,7 +176,10 @@ class ImportConfiguration {
       (transform as TransformConfig).calculated &&
       typeof (transform as TransformConfig).calculated !== 'object'
     ) {
-      throw new ConfigurationError('Transform calculated must be an object', 'INVALID_CALCULATED');
+      throw new ImportConfigurationError(
+        'Transform calculated must be an object',
+        'INVALID_CALCULATED'
+      );
     }
 
     // Validate normalization if present
@@ -178,7 +187,7 @@ class ImportConfiguration {
       (transform as TransformConfig).normalization &&
       typeof (transform as TransformConfig).normalization !== 'object'
     ) {
-      throw new ConfigurationError(
+      throw new ImportConfigurationError(
         'Transform normalization must be an object',
         'INVALID_NORMALIZATION'
       );
@@ -190,7 +199,7 @@ class ImportConfiguration {
         typeof (transform as TransformConfig).validation !== 'string' &&
         !Array.isArray((transform as TransformConfig).validation)
       ) {
-        throw new ConfigurationError(
+        throw new ImportConfigurationError(
           'Transform validation must be a string or an array of strings',
           'INVALID_VALIDATION'
         );
@@ -202,15 +211,15 @@ class ImportConfiguration {
    * Validates persistence parameters, conflict resolution strategies, and conditional update rules.
    * @private
    * @param {Object} load Load configuration segment.
-   * @throws {ConfigurationError} If target table is missing or conflict resolution logic is incomplete.
+   * @throws {ImportConfigurationError} If target table is missing or conflict resolution logic is incomplete.
    */
   _validateLoad(load: unknown) {
     if (!load || typeof load !== 'object') {
-      throw new ConfigurationError('Recipe must have a load configuration', 'MISSING_LOAD');
+      throw new ImportConfigurationError('Recipe must have a load configuration', 'MISSING_LOAD');
     }
 
     if (!(load as LoadConfig).targetTable || typeof (load as LoadConfig).targetTable !== 'string') {
-      throw new ConfigurationError(
+      throw new ImportConfigurationError(
         'Load configuration must specify targetTable (string)',
         'MISSING_TARGET_TABLE'
       );
@@ -221,7 +230,7 @@ class ImportConfiguration {
         (load as LoadConfig).conflictResolution
       )
     ) {
-      throw new ConfigurationError(
+      throw new ImportConfigurationError(
         `Invalid conflict resolution: ${(load as LoadConfig).conflictResolution}. Valid strategies: ${ImportConfiguration.VALID_CONFLICT_STRATEGIES.join(', ')}`,
         'INVALID_CONFLICT_STRATEGY',
         { conflictResolution: (load as LoadConfig).conflictResolution }
@@ -235,13 +244,13 @@ class ImportConfiguration {
         !columns.length ||
         columns.some((column) => typeof column !== 'string' || !column.trim())
       ) {
-        throw new ConfigurationError('Invalid conflict key', 'INVALID_CONFLICT_KEY');
+        throw new ImportConfigurationError('Invalid conflict key', 'INVALID_CONFLICT_KEY');
       }
     }
     // Validate conflict key for strategies that need it
     if (['UPDATE_ONLY', 'UPSERT', 'OVERWRITE'].includes((load as LoadConfig).conflictResolution)) {
       if (!(load as LoadConfig).conflictKey) {
-        throw new ConfigurationError(
+        throw new ImportConfigurationError(
           `Conflict resolution strategy "${(load as LoadConfig).conflictResolution}" requires a conflictKey`,
           'MISSING_CONFLICT_KEY',
           { conflictResolution: (load as LoadConfig).conflictResolution }
@@ -252,7 +261,7 @@ class ImportConfiguration {
     // Validate updateIfNewer if present
     if ((load as LoadConfig).updateIfNewer) {
       if (typeof (load as LoadConfig).updateIfNewer !== 'object') {
-        throw new ConfigurationError(
+        throw new ImportConfigurationError(
           'Load updateIfNewer must be an object',
           'INVALID_UPDATE_IF_NEWER'
         );
@@ -262,7 +271,7 @@ class ImportConfiguration {
         (load as LoadConfig).updateIfNewer!.enabled &&
         !(load as LoadConfig).updateIfNewer!.timestampColumn
       ) {
-        throw new ConfigurationError(
+        throw new ImportConfigurationError(
           'updateIfNewer requires timestampColumn when enabled',
           'MISSING_TIMESTAMP_COLUMN'
         );

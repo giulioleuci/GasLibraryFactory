@@ -33,6 +33,7 @@ export class Repository<E extends Entity = Entity> {
   declare EntityClass: EntityFactory<E>;
   declare logger: DomainLogger;
   declare cache: RepositoryCache | null;
+  declare _allCache: E[] | null;
   declare exceptionService: RepositoryRetry | null;
   declare _dryRun: boolean;
   declare entityMapper: MapperProtocol;
@@ -69,6 +70,7 @@ export class Repository<E extends Entity = Entity> {
     this.EntityClass = EntityClass;
     this.logger = logger || new LoggerService();
     this.cache = cache;
+    this._allCache = null;
     this.exceptionService = exceptionService;
 
     /**
@@ -268,6 +270,21 @@ export class Repository<E extends Entity = Entity> {
   }
 
   /**
+   * `findAll()` memoized per repository instance, for small stable lookup tables.
+   * Dropped by any write through this repository, or by `clearAllCached()`; writes
+   * made by other instances or directly on the sheet are not seen until then.
+   * @returns {Array<Object>} The cached entity list (do not mutate it).
+   */
+  findAllCached(): E[] {
+    return (this._allCache ??= this.findAll());
+  }
+
+  /** Drops the `findAllCached()` memo. */
+  clearAllCached() {
+    this._allCache = null;
+  }
+
+  /**
    * Verifies if at least one entity satisfies the specified criteria.
    * @param {Object} specification Criteria to test.
    * @returns {boolean} True if any matches are found.
@@ -294,6 +311,7 @@ export class Repository<E extends Entity = Entity> {
    * @throws {ValidationException} If entity fails domain rules.
    */
   save(entity: E, options: RepositoryOptions = {}): E | DryRunEntity {
+    this._allCache = null;
     return this._executeWithRetry(() => {
       // Validate entity
       entity.validateOrThrow();
@@ -348,6 +366,7 @@ export class Repository<E extends Entity = Entity> {
    * @returns {Array<Object>} Collection of successfully persisted entities.
    */
   saveMany(entities: E[] | null | undefined): E[] {
+    this._allCache = null;
     return this._executeWithRetry(() => {
       // Return early if empty array
       if (!entities || entities.length === 0) {
@@ -429,6 +448,7 @@ export class Repository<E extends Entity = Entity> {
    * @throws {DomainException} If entity lacks a valid identifier.
    */
   patch(entity: E, changes: Partial<E>): E {
+    this._allCache = null;
     return this._executeWithRetry(() => {
       if (!entity.id) {
         throw new DomainException('Cannot patch entity without ID - save it first');
@@ -482,6 +502,7 @@ export class Repository<E extends Entity = Entity> {
    * @throws {DomainException} If entity lacks a valid identifier.
    */
   delete(entity: E) {
+    this._allCache = null;
     if (!entity.id) {
       throw new DomainException('Cannot delete entity without ID');
     }
@@ -493,6 +514,7 @@ export class Repository<E extends Entity = Entity> {
    * @param {string} id Unique entity identifier.
    */
   deleteById(id: EntityId) {
+    this._allCache = null;
     this._executeWithRetry(() => {
       this._table.deleteRowById(id);
       this.database.save();
@@ -510,6 +532,7 @@ export class Repository<E extends Entity = Entity> {
    * @param {Array<Object>} entities Collection of entities to remove.
    */
   deleteMany(entities: E[] | null | undefined) {
+    this._allCache = null;
     this._executeWithRetry(() => {
       // Return early if empty array
       if (!entities || entities.length === 0) {

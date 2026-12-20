@@ -121,7 +121,7 @@ export {
   ComposableContentError,
   BlockNotFoundError,
   RenderingError,
-  RecipeValidationError,
+  CompositionRecipeValidationError,
   RendererNotFoundError
 } from './src/errors/ComposableContentError.js';
 

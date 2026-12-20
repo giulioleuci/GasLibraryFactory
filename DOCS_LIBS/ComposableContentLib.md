@@ -782,9 +782,9 @@ Extends the shared {@link BaseError} to inherit standardized stack-trace capture
 
 <br>
 
-## CLASS: RecipeValidationError
+## CLASS: CompositionRecipeValidationError
 **File Path:** `ComposableContentLib/src/errors/ComposableContentError.ts`
-**Constructor Usage:** `const instance = new RecipeValidationError();`
+**Constructor Usage:** `const instance = new CompositionRecipeValidationError();`
 **Description:** Exception thrown when a Recipe definition manifest fails structural validation.
 
 ### Raw JSDoc Context:

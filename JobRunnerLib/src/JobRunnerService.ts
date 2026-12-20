@@ -3,10 +3,10 @@ import type { JobLogger, JobUtilities, JobTriggers } from './types.js';
  * @file JobRunnerLib/src/JobRunnerService.js
  * @description Main facade for the JobRunnerLib library. Provides high-level methods
  *              for running and resuming long-running jobs with automatic state management.
- * @version 2.0 - Refactored using Facade/Delegation pattern.
+ * @version 2.0 - Refactored using Facade/DynamicDelegation pattern.
  */
 
-import { Delegation } from '@CoreUtilsLib';
+import { DynamicDelegation } from '@CoreUtilsLib';
 import { PropertiesService, TriggerService, LockService } from '@GoogleApiWrapper';
 import { JobQueue } from './JobQueue.js';
 import { JobRunnerTriggerManager } from './internal/managers/JobRunnerTriggerManager.js';
@@ -102,7 +102,7 @@ export class MyJobRunnerService {
     this._logCapturer = new JobRunnerLogCapturer(this);
 
     // Delegate methods
-    Delegation.delegateMethods(this, [
+    DynamicDelegation.delegateMethods(this, [
       {
         manager: this._triggerManager,
         methods: ['_getCurrentTriggerId']

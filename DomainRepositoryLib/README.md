@@ -143,7 +143,6 @@ class ActiveUserSpecification extends Specification {
 
 The `QueryTranslator` attempts to convert a Specification into a `SheetDBLib` query. If translation isn't possible (e.g., complex JS logic), the Repository automatically falls back to fetching all records and filtering in-memory.
 
-
 ## 🔧 Advanced Mapping
 
 DomainRepositoryLib supports advanced mapping patterns for handling dynamic data structures and JSON-expanded properties (schema-driven dynamic mapping, JSON expansion mapping).

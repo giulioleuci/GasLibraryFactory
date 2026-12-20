@@ -116,14 +116,15 @@ export { HtmlSanitizer } from './src/utils/HtmlSanitizer.js';
 // Sheets-cell-value coercion (string -> number/boolean), shared by SheetDBLib
 // and GasDataImporter (Code Reuse Initiative, dedupe of _coerceValue)
 export { CellValueCoercion } from './src/utils/CellValueCoercion.js';
+export { splitCsvList } from './src/utils/CsvUtils.js';
 
 // Generic date-range VO: containment/duration/overlap + open-ended sentinel
 // (Code Reuse Initiative, ref ALDO_GLF_AUDIT_RESULTS.md B-2)
 export { DateRange } from './src/utils/DateRange.js';
 
-// Shared dynamic-delegation helper for Facade/Delegation-pattern classes
+// Shared dynamic-delegation helper for Facade/DynamicDelegation-pattern classes
 // (Code Reuse Initiative - deduplicates the copy-pasted private `_delegate` method)
-export { Delegation } from './src/utils/Delegation.js';
+export { DynamicDelegation } from './src/utils/DynamicDelegation.js';
 
 // Generic single-value lazy loader (Code Reuse Initiative, ported 1:1 from
 // ALDO's src/application/storico/LazyRef.ts)

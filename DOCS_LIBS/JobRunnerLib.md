@@ -1325,3 +1325,12 @@ all job-specific validation, logging, and messages remain here.
 ```
 
 ---
+### FUNCTION: unstamp
+- **Source:** `JobRunnerLib/src/JobQueue.ts`
+- **LLM Call Syntax:** `unstamp();`
+- **Pure JSDoc:**
+```javascript
+/** Splits a persisted checkpoint into the handler-visible state and its run stamp. */
+```
+
+---
