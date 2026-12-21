@@ -186,9 +186,13 @@ export class DocumentTableManager {
       const type = child.getType().toString();
       if (type === 'PARAGRAPH') {
         const text = child.asParagraph().getText().trim();
-        if (text !== '') lastText = text.toLowerCase();
+        if (text !== '') {
+          lastText = text.toLowerCase();
+        }
       } else if (type === 'TABLE') {
-        if (lastText === wanted) return { table: child.asTable(), tableIndex };
+        if (lastText === wanted) {
+          return { table: child.asTable(), tableIndex };
+        }
         tableIndex++;
         lastText = '';
       }
