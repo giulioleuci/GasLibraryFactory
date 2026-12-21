@@ -54,7 +54,7 @@
     "@babel/preset-typescript": "7.29.7",
     "@eslint/js": "^9.39.2",
     "@faker-js/faker": "^10.5.0",
-    "@google/clasp": "^2.4.2",
+    "@google/clasp": "^3.4.1",
     "@types/google-apps-script": "2.0.13",
     "@types/he": "1.2.3",
     "@types/jest": "30.0.0",
