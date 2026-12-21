@@ -171,9 +171,9 @@ test('Jest retains the normalized original suite discovery', () => {
     .sort();
   // Pin the saved pre-migration discovery, excluding this new tooling suite.
   // New/deleted/renamed suites require an explicitly reviewed fixture update.
-  expect(original).toHaveLength(212);
+  expect(original).toHaveLength(214);
   expect(createHash('sha256').update(original.join('\n')).digest('hex')).toBe(
-    '84cd4e3fee1498112b2a82dce18efd32a2fdbe5a7a76acb371396c5072a5246a'
+    'f3cc6168d46131ad386f4326acea922eeea8131f8113c1b0138b9bc5e952350c'
   );
 });
 
