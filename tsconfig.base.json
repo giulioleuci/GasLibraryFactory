@@ -9,6 +9,7 @@
     "noEmit": true,
     "allowJs": false,
     "esModuleInterop": true,
+    "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "types": ["google-apps-script"],
     "baseUrl": ".",
