@@ -52,7 +52,7 @@
     "@babel/core": "^7.29.20",
     "@babel/preset-env": "^7.29.20",
     "@babel/preset-typescript": "7.29.17",
-    "@eslint/js": "^9.39.2",
+    "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@google/clasp": "^3.4.1",
     "@types/google-apps-script": "2.0.13",
