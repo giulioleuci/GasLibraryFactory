@@ -1,6 +1,6 @@
 {
   "name": "gaslibraryfactory-monorepo",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Google Apps Script Library Factory - Monorepo with ES Modules and Webpack bundling",
   "type": "module",
   "main": "dist/Code.js",
