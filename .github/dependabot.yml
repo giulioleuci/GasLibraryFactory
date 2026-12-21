@@ -11,3 +11,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # zod >=4.5 JIT breaks the GAS V8 bundle post-processing (top-level 'return' in Code.js)
+      - dependency-name: zod
+        update-types: [version-update:semver-minor, version-update:semver-major]
+      # needs @babel/core 8 together; upgrade in one dedicated change
+      - dependency-name: "@babel/*"
+        update-types: [version-update:semver-major]
+      # 2.0.19 breaks DocumentBuilder typings
+      - dependency-name: "@types/google-apps-script"
+        update-types: [version-update:semver-patch, version-update:semver-minor]
