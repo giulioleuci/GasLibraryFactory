@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>GasLibraryFactory: TypeScript libraries for Google Apps Script</title>
+<meta name="description" content="15 layered TypeScript libraries for Google Apps Script: resumable jobs, Sheets as a database, document templates, retries and a V8-aware build.">
+<meta property="og:title" content="GasLibraryFactory">
+<meta property="og:description" content="15 layered TypeScript libraries for Google Apps Script, bundled for the V8 runtime.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:,">
+<link rel="preload" href="plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Plex;src:url(plex-sans.woff2) format("woff2");font-weight:100 700;font-display:swap}
+@font-face{font-family:PlexMono;src:url(plex-mono.woff2) format("woff2");font-display:swap}
+:root{--bg:#f6f7f9;--panel:#fff;--text:#14171c;--soft:#4d5563;--line:#d8dce3;--accent:#1f4fd1;--on-accent:#fff;--code:#171b24;--code-text:#e3e7ef;--code-dim:#98a3b6}
+@media (prefers-color-scheme:dark){:root{--bg:#101318;--panel:#171b22;--text:#e8eaee;--soft:#a9b1bf;--line:#2c323d;--accent:#8fb0ff;--on-accent:#0c1220;--code:#090b0f}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--text);font:1.0625rem/1.6 Plex,system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+code,pre{font-family:PlexMono,ui-monospace,monospace;font-size:.875em}
+p code,li code,dd code,td code{overflow-wrap:anywhere}
+.wrap{width:min(72rem,100% - 2.5rem);margin-inline:auto}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:1rem;top:1rem;background:var(--panel);padding:.5rem 1rem;z-index:2}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 2rem;min-height:4rem;padding-block:.5rem}
+header strong{font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;font-size:.95rem}
+nav a{color:var(--text);text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.15;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(2.1rem,4.4vw,3.25rem);letter-spacing:-.025em}
+h2{font-size:clamp(1.6rem,2.8vw,2.1rem);letter-spacing:-.015em;margin-bottom:.75rem}
+h3{font-size:1.15rem;margin-bottom:.4rem}
+p{max-width:65ch;text-wrap:pretty}
+section{padding-block:4.5rem;border-top:1px solid var(--line)}
+.lead{color:var(--soft);margin-bottom:2rem}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3rem;align-items:center;padding-block:4rem}
+.hero p{font-size:1.2rem;color:var(--soft);margin-block:1.25rem 2rem;max-width:36ch}
+.btns{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{padding:.7rem 1.25rem;border-radius:6px;border:1px solid var(--accent);text-decoration:none;font-weight:600;white-space:nowrap}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn:active{transform:translateY(1px)}
+pre{background:var(--code);color:var(--code-text);border-radius:6px;padding:1.25rem;overflow-x:auto;line-height:1.65;tab-size:2}
+pre i{color:var(--code-dim);font-style:normal}
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:2.5rem;align-items:start}
+.feature+.feature{margin-top:3.5rem}
+.feature p{color:var(--soft)}
+.layers{display:grid;gap:.75rem}
+.layer{display:grid;grid-template-columns:10rem 1fr;gap:1.5rem;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1.25rem}
+.layer h3{margin:0}
+.layer ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.75rem 1.5rem}
+.layer li{color:var(--soft);font-size:.95rem}
+.layer b{display:block;color:var(--text);font:400 .9rem PlexMono,ui-monospace,monospace}
+.build{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 3rem}
+.build p{color:var(--soft)}
+.start>*{max-width:46rem}
+.start pre{margin-bottom:1.25rem}
+footer{border-top:1px solid var(--line);padding-block:2.5rem;color:var(--soft);font-size:.95rem}
+footer p+p{margin-top:.5rem}
+@media (max-width:52rem){
+  .hero,.feature,.build,.layer{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-block:2.5rem;gap:2rem}
+  .feature{gap:1rem}
+  .layer{gap:.75rem}
+  .layer ul{grid-template-columns:1fr}
+  section{padding-block:3rem}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+  <div class="wrap">
+    <strong>GasLibraryFactory</strong>
+    <nav aria-label="Page sections">
+      <a href="#use">Examples</a>
+      <a href="#libraries">Libraries</a>
+      <a href="#build">Build</a>
+      <a href="#start">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+<div class="wrap hero">
+  <div>
+    <h1>Apps Script, past the execution time limit</h1>
+    <p>15 TypeScript libraries for Sheets, Docs, Drive and Gmail, bundled for the V8 runtime.</p>
+    <div class="btns">
+      <a class="btn primary" href="#start">Get started</a>
+      <a class="btn" href="https://github.com/giulioleuci/GasLibraryFactory">View on GitHub</a>
+    </div>
+  </div>
+<pre tabindex="0" aria-label="Example of a resumable job"><code>function* exportRows({ resumeState }) {
+  let i = resumeState?.index ?? 0;
+  for (; i &lt; rows.length; i++) {
+    process(rows[i]);
+    yield { index: i + 1 }; <i>// checkpoint</i>
+  }
+}
+
+const register = (queue) =&gt;
+  queue.registerJobHandler('EXPORT', exportRows);
+
+runner.run('nightly-export', 'EXPORT', {}, register);
+
+<i>// the time trigger calls this global by name</i>
+function resumeJob() {
+  runner.resume(null, register);
+}</code></pre>
+</div>
+
+<section id="use">
+  <div class="wrap">
+    <h2>The parts you keep rewriting</h2>
+    <p class="lead">Each one is a library with its own tests and API reference.</p>
+
+    <div class="feature">
+      <div>
+        <h3>Long jobs that resume themselves</h3>
+        <p><code>JobRunnerLib</code> runs a generator, watches the clock at every <code>yield</code>, stores the checkpoint in Script Properties and schedules a trigger to continue.</p>
+      </div>
+<pre tabindex="0"><code>const logger = new LoggerService();
+const utils = new UtilsService(logger);
+
+const runner = new JobRunnerService(
+  logger, utils, new JobDefinitionRegistry(logger));</code></pre>
+    </div>
+
+    <div class="feature">
+      <div>
+        <h3>A spreadsheet you can query</h3>
+        <p><code>SheetDBLib</code> treats tabs as tables, with a query builder, joins, transactions and a dry-run mode. It does not lock across executions, so run one writer at a time.</p>
+      </div>
+<pre tabindex="0"><code>const cache = new CacheService(logger).getScriptCache();
+const db = new DatabaseService(
+  'SPREADSHEET_ID', logger, utils, cache);
+
+const admins = db
+  .select(['name', 'email'])
+  .from('Users')
+  .where('role', '=', 'admin')
+  .orderBy('name', 'ASC')
+  .execute();
+
+db.save();</code></pre>
+    </div>
+
+    <div class="feature">
+      <div>
+        <h3>Templates for Docs and Sheets</h3>
+        <p><code>WorkspaceTemplateEngine</code> fills Mustache placeholders with filters, expands loops and tables in Docs, and matrix placeholders in Sheets.</p>
+      </div>
+<pre tabindex="0"><code>const mustache = new Mustache({ logger });
+const templates =
+  new PlaceholderService({ logger, mustache });
+
+templates.processString(
+  'Project: {{project | uppercase}}',
+  { project: 'Apollo' }); <i>// "Project: APOLLO"</i>
+
+templates.processDocument('DOC_ID', context);</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="libraries">
+  <div class="wrap">
+    <h2>One dependency direction</h2>
+    <p class="lead">Libraries are stacked in layers, L0 to L4, with no cycles. Native service calls live in the wrapper layer.</p>
+    <div class="layers">
+      <div class="layer"><h3>L0 Foundation</h3><ul>
+        <li><b>CoreUtilsLib</b>Logging, hashing, PII redaction, dates, safe regex</li>
+      </ul></div>
+      <div class="layer"><h3>L1 Infrastructure</h3><ul>
+        <li><b>GasResilienceLib</b>Retries, backoff, error classification, circuit breaker</li>
+        <li><b>GoogleApiWrapper</b>Batch-first access to Drive, Sheets, Docs and Gmail</li>
+        <li><b>GasSchemaValidatorLib</b>Zod-based runtime validation</li>
+      </ul></div>
+      <div class="layer"><h3>L2 Persistence</h3><ul>
+        <li><b>SheetDBLib</b>Sheets as relational tables</li>
+      </ul></div>
+      <div class="layer"><h3>L3 Orchestration</h3><ul>
+        <li><b>JobRunnerLib</b>Resumable jobs on time triggers</li>
+        <li><b>PipelineFramework</b>Step-by-step ETL pipelines</li>
+        <li><b>WorkspaceTemplateEngine</b>Document and string templates</li>
+        <li><b>DomainRepositoryLib</b>Repository base classes</li>
+      </ul></div>
+      <div class="layer"><h3>L4 Domain</h3><ul>
+        <li><b>ContextEngine</b>Assembles data contexts with interceptors</li>
+        <li><b>RoleResolutionLib</b>Resolves roles to people</li>
+        <li><b>ComposableContentLib</b>Modular HTML content</li>
+        <li><b>GasExpressionEngineLib</b>Evaluates condition expressions</li>
+        <li><b>GasDataImporter</b>Imports and validates external data</li>
+      </ul></div>
+      <div class="layer"><h3>Testing</h3><ul>
+        <li><b>GasOnlineTestFramework</b>Tests that run inside Apps Script</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <h2>A build that knows about V8 in Apps Script</h2>
+    <p class="lead">Webpack and Babel produce a single <code>dist/Code.js</code>. A post-processing step patches what Apps Script gets wrong.</p>
+    <div class="build">
+      <div><h3>Compatibility patches</h3><p>Rewrites <code>Object.hasOwn</code>, <code>replaceAll</code> and Unicode property escapes, and shims <code>URL</code>.</p></div>
+      <div><h3>Warnings before you push</h3><p>Flags <code>structuredClone</code>, <code>crypto.getRandomValues</code>, <code>Array.prototype.at</code> and bundles close to the file size limit.</p></div>
+      <div><h3>Traceable stack traces</h3><p>A generated source map index points Apps Script line numbers back to the TypeScript modules. Lines near patched code are approximate.</p></div>
+      <div><h3>Two test levels</h3><p>Jest with service fakes on your machine, plus <code>runAllOnlineTests()</code> inside Apps Script against the real Google APIs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap start">
+    <h2>Get started</h2>
+    <p class="lead">You need Node.js, npm and a Google account. Set your script ID in <code>.clasp.json</code> before pushing.</p>
+<pre tabindex="0"><code>git clone https://github.com/giulioleuci/GasLibraryFactory.git
+cd GasLibraryFactory
+npm install
+npm test
+clasp login
+npm run push:production</code></pre>
+    <p>The library classes are global in the bundled script. Per-library references are in <a href="https://github.com/giulioleuci/GasLibraryFactory/tree/main/DOCS_LIBS">DOCS_LIBS</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Licensed under <a href="https://github.com/giulioleuci/GasLibraryFactory/blob/main/LICENSE">GPL-3.0</a>. It is copyleft, so check what that means for your project before you distribute the bundle.</p>
+    <p>Used by <a href="https://giulioleuci.github.io/ALDO-L-emanatore-di-Documenti-Online/">ALDO</a>, a school administration system (page in Italian).</p>
+  </div>
+</footer>
+</body>
+</html>
