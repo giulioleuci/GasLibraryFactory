@@ -1184,13 +1184,10 @@ describe('SpreadsheetService - Comprehensive Test Suite', () => {
       );
     });
 
-    it('should handle range without explicit end (defaults to single cell)', () => {
-      const sheets = [{ properties: { title: 'Sheet1', sheetId: 0 } }];
+    it.each(['Sheet1', "'Sheet1'", 'Sheet1!'])('should treat %s as the whole sheet', (range) => {
+      const sheets = [{ properties: { title: 'Sheet1', sheetId: 7 } }];
 
-      const result = service._parseRangeToGridRange('Sheet1!', sheets);
-
-      expect(result.startRowIndex).toBe(0);
-      expect(result.endRowIndex).toBe(1);
+      expect(service._parseRangeToGridRange(range, sheets)).toEqual({ sheetId: 7 });
     });
   });
 

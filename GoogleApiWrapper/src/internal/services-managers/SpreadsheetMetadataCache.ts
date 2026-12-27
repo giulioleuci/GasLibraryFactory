@@ -70,7 +70,7 @@ export class SpreadsheetMetadataCache {
   _parseRangeToGridRange(rangeA1: string, sheets: GoogleAppsScript.Sheets.Schema.Sheet[]) {
     const parts = rangeA1.split('!');
     const sheetName = parts[0].replace(/'/g, '');
-    const range = parts[1] || 'A1';
+    const range = parts[1];
 
     const sheet = sheets.find((s) => s.properties!.title === sheetName);
     if (!sheet) {
@@ -80,6 +80,10 @@ export class SpreadsheetMetadataCache {
     const gridRange: GoogleAppsScript.Sheets.Schema.GridRange = {
       sheetId: sheet.properties!.sheetId
     };
+    // As in A1 notation, a bare sheet name is the whole sheet: a GridRange with no bounds.
+    if (!range) {
+      return gridRange;
+    }
     const rangeParts = range.split(':');
     const isColumnOnly =
       rangeParts.length === 2 && /^[A-Z]+$/.test(rangeParts[0]) && /^[A-Z]+$/.test(rangeParts[1]);
