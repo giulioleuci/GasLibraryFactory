@@ -54,6 +54,7 @@ export interface SpreadsheetService
       | 'expandSheetGrid'
       | 'getProtectedRanges'
       | 'deleteProtectedRanges'
+      | 'updateProtectedRanges'
       | 'protectRanges'
     >,
     Pick<
@@ -132,6 +133,7 @@ export class SpreadsheetService extends GoogleService {
           'expandSheetGrid',
           'getProtectedRanges',
           'deleteProtectedRanges',
+          'updateProtectedRanges',
           'protectRanges'
         ]
       },

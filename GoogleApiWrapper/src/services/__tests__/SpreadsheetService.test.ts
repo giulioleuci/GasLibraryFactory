@@ -1347,6 +1347,38 @@ describe('SpreadsheetService - Comprehensive Test Suite', () => {
     });
   });
 
+  describe('updateProtectedRanges() Method', () => {
+    it('should replace the editors of every range in one batch, keeping the running user', () => {
+      const result = service.updateProtectedRanges('sheet123', [
+        { id: 1, editors: { users: ['a@example.com'] } },
+        { id: 2, editors: { users: ['test@example.com'] } }
+      ]);
+
+      const request = (id: number, users: string[]) => ({
+        updateProtectedRange: {
+          protectedRange: { protectedRangeId: id, warningOnly: false, editors: { users } },
+          fields: 'editors,warningOnly'
+        }
+      });
+      expect(mockSheets.Spreadsheets.batchUpdate).toHaveBeenCalledTimes(1);
+      expect(mockSheets.Spreadsheets.batchUpdate).toHaveBeenCalledWith(
+        {
+          requests: [
+            request(1, ['a@example.com', 'test@example.com']),
+            request(2, ['test@example.com'])
+          ]
+        },
+        'sheet123'
+      );
+      expect(result.updatedCount).toBe(2);
+    });
+
+    it('should not call the API without updates', () => {
+      expect(service.updateProtectedRanges('sheet123', []).updatedCount).toBe(0);
+      expect(mockSheets.Spreadsheets.batchUpdate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('protectRanges() Method', () => {
     beforeEach(() => {
       // Mock batchUpdate to return protected range IDs

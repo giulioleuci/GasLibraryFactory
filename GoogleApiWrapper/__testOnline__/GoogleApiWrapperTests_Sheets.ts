@@ -133,7 +133,12 @@ function initGoogleApiWrapperTests_Sheets(NS: string) {
     // Check if it's the right range (GridRange comparison is complex, but we check if it exists)
     SmartAssert.notNull(protection.id, 'Protection should have an ID');
 
-    // 3. Remove protection
+    // 3. Update its editors in place
+    sheetService.updateProtectedRanges(ss.getId(), { id: protection.id!, editors: { users: [] } });
+    const afterUpdate = sheetService.getProtectedRanges(ss.getId(), sheetName);
+    SmartAssert.equals(afterUpdate[0].id, protection.id, 'Protection should be updated in place');
+
+    // 4. Remove protection
     sheetService.deleteProtectedRanges(ss.getId(), [protection.id!]);
     const afterDelete = sheetService.getProtectedRanges(ss.getId(), sheetName);
     SmartAssert.equals(afterDelete.length, 0, 'Protection should be removed');

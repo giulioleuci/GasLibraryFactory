@@ -5,6 +5,11 @@ type RangeProtection = {
   warningOnly?: boolean;
   editors?: GoogleAppsScript.Sheets.Schema.Editors;
 };
+type ProtectionUpdate = {
+  id: number;
+  editors: GoogleAppsScript.Sheets.Schema.Editors;
+  warningOnly?: boolean;
+};
 import type { SpreadsheetService } from '../../services/SpreadsheetService.js';
 /**
  * @file GoogleApiWrapper/src/services/managers/SpreadsheetGridManager.js
@@ -335,6 +340,42 @@ export class SpreadsheetGridManager {
       deletedCount: idsArray.length,
       replies: result.replies
     };
+  }
+
+  /**
+   * Replaces the editors of existing protected ranges, by id, in one atomic batch: unlike
+   * delete + protectRanges, no range is ever left open. The running user stays an editor,
+   * as with protectRanges.
+   */
+  updateProtectedRanges(
+    spreadsheetId: string,
+    updates: ProtectionUpdate | ProtectionUpdate[]
+  ): { spreadsheetId?: string; updatedCount: number } {
+    const updatesArray = Array.isArray(updates) ? updates : [updates];
+    if (updatesArray.length === 0) {
+      return { spreadsheetId, updatedCount: 0 };
+    }
+    const runningUser = Session.getEffectiveUser().getEmail();
+    const requests = updatesArray.map(({ id, editors, warningOnly }) => ({
+      updateProtectedRange: {
+        protectedRange: {
+          protectedRangeId: id,
+          warningOnly: warningOnly || false,
+          editors: {
+            ...editors,
+            users: [...new Set([...(editors.users || []), runningUser])].filter(Boolean)
+          }
+        },
+        fields: 'editors,warningOnly'
+      }
+    }));
+    const result = this.facade._executeWithRetry(
+      () => Sheets!.Spreadsheets!.batchUpdate({ requests }, spreadsheetId),
+      { spreadsheetId, requestCount: requests.length },
+      3
+    );
+    this._logger.info(`Updated ${updatesArray.length} protected range(s)`);
+    return { spreadsheetId: result.spreadsheetId, updatedCount: updatesArray.length };
   }
 
   protectRanges(

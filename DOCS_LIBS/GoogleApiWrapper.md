@@ -3159,6 +3159,18 @@ needs to touch `Session` directly.
 /** No comment available */
 ```
 ---
+#### METHOD: SpreadsheetGridManager.updateProtectedRanges
+- **Scope:** instance
+- **LLM Call Syntax:** `spreadsheetGridManager.updateProtectedRanges();`
+- **Pure JSDoc:**
+```javascript
+/**
+   * Replaces the editors of existing protected ranges, by id, in one atomic batch: unlike
+   * delete + protectRanges, no range is ever left open. The running user stays an editor,
+   * as with protectRanges.
+   */
+```
+---
 #### METHOD: SpreadsheetGridManager.protectRanges
 - **Scope:** instance
 - **LLM Call Syntax:** `spreadsheetGridManager.protectRanges();`
