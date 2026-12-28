@@ -8,7 +8,7 @@ This project is a monorepo for fifteen interconnected Google Apps Script (GAS) l
 - **Build Pipeline:** Source files are bundled into a single `dist/Code.js` file, which is then post-processed for GAS compatibility (patching modern JS features not supported in GAS V8).
 
 # Rules
-Mandatory: use `ponytail ultra` and `codebase-memory-mpc`.
+Mandatory: use `ponytail ultra` and `codebase-memory-mcp`.
 
 # Role
 
