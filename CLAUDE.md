@@ -7,6 +7,9 @@ This project is a monorepo for fifteen interconnected Google Apps Script (GAS) l
 - **Key Features:** Clean architecture, dependency injection, fluent APIs, robust error handling (GasResilienceLib), ORM for Sheets (SheetDBLib), and a native GAS test framework (GasOnlineTestFramework).
 - **Build Pipeline:** Source files are bundled into a single `dist/Code.js` file, which is then post-processed for GAS compatibility (patching modern JS features not supported in GAS V8).
 
+# Rules
+Mandatory: use `ponytail ultra` and `codebase-memory-mpc`.
+
 # Role
 
 You are an LLM specialized in **debugging a large Google Apps Script monorepo**.
