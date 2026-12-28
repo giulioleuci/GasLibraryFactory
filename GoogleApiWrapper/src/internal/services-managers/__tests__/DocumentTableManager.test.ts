@@ -236,7 +236,7 @@ describe('DocumentTableManager', () => {
       const result = manager.insertTableAtMarker('doc123', '{{TABELLA:sheet1}}', data);
 
       expect(facade.openStandard).toHaveBeenCalledWith('doc123');
-      expect(body.findText).toHaveBeenCalledWith('{{TABELLA:sheet1}}');
+      expect(body.findText).toHaveBeenCalledWith('\\{\\{TABELLA:sheet1\\}\\}');
       // Walked up from the text run to the top-level paragraph child of body.
       expect(body.getChildIndex).toHaveBeenCalledWith(paragraphElement);
       // Inserted right after the marker's paragraph (childIndex + 1), NOT appended at the end.
@@ -247,6 +247,17 @@ describe('DocumentTableManager', () => {
       expect(result.rows).toBe(1);
       expect(result.columns).toBe(2);
       expect(result.foundElementIndex).toBe(4);
+    });
+
+    it('searches the marker literally: findText takes a regular expression', () => {
+      const { body } = makeFakeBody({ findTextResult: null });
+      facade.openStandard.mockReturnValue({ getBody: jest.fn(() => body) });
+      const marker = '{{TABELLA_DOC:Metodi (L. Scientifico)}}';
+
+      expect(() => manager.insertTableAtMarker('doc123', marker, [['x']])).toThrow(marker);
+
+      const [pattern] = body.findText.mock.calls[0] as unknown as [string];
+      expect(new RegExp(pattern).exec(`before ${marker} after`)?.[0]).toBe(marker);
     });
 
     it('throws a clear error and does not fall back to append when marker is not found', () => {

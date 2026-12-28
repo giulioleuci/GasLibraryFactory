@@ -1594,7 +1594,8 @@ export class DocumentTableManager {
 
   /** @private Top-level body child index of the paragraph containing `markerText`. Throws if absent. */
   _markerChildIndex(body: GoogleAppsScript.Document.Body, markerText: string, documentId: string) {
-    const rangeElement = body.findText(markerText);
+    // findText takes a regular expression; markers are literal text.
+    const rangeElement = body.findText(markerText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     if (!rangeElement) {
       throw new Error(`Marker text "${markerText}" not found in document ${documentId}`);
     }
